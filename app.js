@@ -15,7 +15,8 @@
      item_precio, item_descripcion, item_etiquetas, disponible
      ======================================================================== */
   const DATA_SOURCE_CONFIG = {
-    googleSheetsCsvUrl: '',
+    googleSheetsCsvUrl:
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdrfbMijAWHY86X3ujNCvo9bna7XUPR8ao73EwfL1g4Sc6G24jN4WG9ELJfJlrIq9xw6AwOPitIoim/pub?gid=1891888972&single=true&output=csv',
     fetchTimeoutMs: 6500,
     bypassCache: true,
   };
