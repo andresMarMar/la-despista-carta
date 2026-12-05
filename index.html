@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b11" />
+  <meta name="description" content="Carta digital oficial de La Despistá · Lounge Bar & Terraza en C. Gonzalo Gallas, 3, Granada." />
+  <title>La Despistá · Carta Digital | Lounge Bar & Terraza Granada</title>
+
+  <!-- Inline SVG Favicon matching La Despistá circular bicolor logo -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%2300c4cc' stroke-width='3'/%3E%3Ctext x='32' y='25' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='14' fill='%2300b8c4'%3ELa%3C/text%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='12'%3E%3Ctspan fill='%23eab308'%3Edespis%3C/tspan%3E%3Ctspan fill='%2300b8c4'%3Et%C3%A1%3C/tspan%3E%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Google Fonts: Modern Urban Sans (Outfit + Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            night: {
+              950: '#080b11',
+              900: '#0d131f',
+              800: '#111827',
+              750: '#162033',
+              700: '#1e293b',
+            },
+            botanic: '#062319',
+            brand: {
+              cyan: '#00c4cc',
+              cyanDeep: '#0891b2',
+              yellow: '#fbb034',
+              mustard: '#eab308',
+              price: '#fbbf24',
+            },
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'cyan-glow': '0 0 24px -4px rgba(0, 196, 204, 0.42)',
+            'yellow-glow': '0 0 24px -4px rgba(251, 176, 52, 0.38)',
+            'card': '0 10px 30px -14px rgba(0, 0, 0, 0.78)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-night-950 text-slate-100 font-sans antialiased selection:bg-brand-cyan/30 selection:text-cyan-100 min-h-screen flex flex-col">
+  <!-- Ambient Botanical Wall + Cyan & Yellow Neon Glow Background -->
+  <div class="ambient-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="ambient-botanic"></div>
+    <div class="ambient-orb ambient-orb-cyan"></div>
+    <div class="ambient-orb ambient-orb-yellow"></div>
+  </div>
+
+  <!-- Compact Urban Lounge Header -->
+  <header class="relative z-20 border-b border-night-700/80 bg-night-950/85 backdrop-blur-md">
+    <div class="max-w-2xl mx-auto px-4 py-3.5">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Official Circular Bicolor Logo + Brand Title & Location -->
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Circular White Emblem SVG ("La" & "tá" Turquoise + "despis" Mustard Yellow) -->
+          <div
+            class="brand-emblem shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center p-0.5"
+            role="img"
+            aria-label="Logotipo oficial de La Despistá"
+          >
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="60" cy="60" r="57" fill="#ffffff" />
+              <circle cx="60" cy="60" r="53.5" fill="none" stroke="#00c2cb" stroke-opacity="0.22" stroke-width="2" />
+              <!-- Subtle decorative sparks matching neon sign flair -->
+              <circle cx="91" cy="34" r="3" fill="#eab308" />
+              <circle cx="29" cy="86" r="2.5" fill="#00c2cb" />
+              <!-- "La" in vibrant turquoise -->
+              <text
+                x="60"
+                y="47"
+                text-anchor="middle"
+                font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif"
+                font-weight="800"
+                font-size="28"
+                letter-spacing="-0.5"
+                fill="#00b4be"
+              >La</text>
+              <!-- "despis" in warm mustard yellow + "tá" in vibrant turquoise -->
+              <text
+                x="60"
+                y="73"
+                text-anchor="middle"
+                font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif"
+                font-weight="800"
+                font-size="19.5"
+                letter-spacing="-0.4"
+              ><tspan fill="#eab308">despis</tspan><tspan fill="#00b4be">tá</tspan></text>
+              <!-- Minimal neon underline accent -->
+              <rect x="35" y="83" width="31" height="3.5" rx="1.75" fill="#eab308" />
+              <rect x="69" y="83" width="16" height="3.5" rx="1.75" fill="#00c2cb" />
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <h1 class="font-display text-2xl sm:text-[28px] font-extrabold leading-none tracking-tight truncate neon-title">
+              <span class="text-brand-cyan">La</span>
+              <span class="text-brand-yellow">Despis</span><span class="text-brand-cyan">tá</span>
+            </h1>
+            <p class="text-[11px] font-display font-bold uppercase tracking-[0.16em] text-cyan-300/85 mt-1">
+              Lounge Bar &amp; Terraza
+            </p>
+            <a
+              href="https://maps.google.com/?q=Calle+Gonzalo+Gallas+3+Granada"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-brand-cyan transition-colors"
+              title="Ver ubicación en Google Maps"
+            >
+              <svg class="w-3.5 h-3.5 text-brand-cyan shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span class="truncate">C. Gonzalo Gallas, 3 · Granada</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Instagram CTA -->
+        <a
+          href="https://instagram.com/ladespista"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Seguir a La Despistá en Instagram (@ladespista)"
+          class="shrink-0 inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-full bg-night-800 hover:bg-night-750 border border-night-700 hover:border-brand-cyan/60 text-xs font-semibold text-slate-100 hover:text-cyan-100 transition-all active:scale-95 shadow-card"
+        >
+          <svg class="w-4 h-4 text-brand-cyan shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+          </svg>
+          <span class="tracking-tight">@ladespista</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Controls: Search, Quick Filters & Category Bar -->
+  <div id="stickyControls" class="sticky top-0 z-30 bg-night-950/92 backdrop-blur-xl border-b border-night-700/80 shadow-[0_8px_28px_rgba(0,0,0,0.52)]">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+      <!-- Instant Search Bar -->
+      <div class="relative">
+        <label for="searchInput" class="sr-only">Buscar en la carta de La Despistá</label>
+        <svg
+          class="pointer-events-none w-4 h-4 text-brand-cyan/80 absolute left-3.5 top-1/2 -translate-y-1/2"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          inputmode="search"
+          autocomplete="off"
+          placeholder="Buscar bebida, cóctel, gofre, marca..."
+          class="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-night-800 border border-night-700 focus:border-brand-cyan focus:ring-2 focus:ring-brand-cyan/25 text-sm text-white placeholder-slate-400 outline-none transition-all"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Filters -->
+      <div
+        id="quickFilters"
+        role="group"
+        aria-label="Filtros rápidos"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+      >
+        <button
+          type="button"
+          data-filter="all"
+          aria-pressed="true"
+          class="filter-chip filter-chip-active shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          data-filter="sin-alcohol"
+          aria-pressed="false"
+          class="filter-chip shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-cyan" aria-hidden="true"></span>
+          0,0% Sin Alcohol
+        </button>
+        <button
+          type="button"
+          data-filter="sin-gluten"
+          aria-pressed="false"
+          class="filter-chip shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+          Sin Gluten
+        </button>
+        <button
+          type="button"
+          data-filter="packs-botellas"
+          aria-pressed="false"
+          class="filter-chip shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-yellow" aria-hidden="true"></span>
+          Packs &amp; Botellas
+        </button>
+      </div>
+
+      <!-- Horizontal Categories Bar -->
+      <nav
+        id="categoryNav"
+        aria-label="Categorías de la carta"
+        class="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth pt-0.5 -mx-4 px-4"
+      >
+        <!-- Populated dynamically by app.js -->
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Menu Content -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-20">
+    <!-- Active Filter / Search Status Strip -->
+    <div id="statusBar" class="hidden mb-4 rounded-xl bg-night-800/95 border border-night-700 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+      <p id="statusText" class="text-slate-200 font-medium"></p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="shrink-0 text-brand-cyan hover:text-cyan-300 font-semibold underline underline-offset-2"
+      >
+        Ver todo
+      </button>
+    </div>
+
+    <!-- Gluten-Free Notice (shown only when Sin Gluten filter is active) -->
+    <div id="glutenNotice" class="hidden mb-4 rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-2.5 text-xs text-emerald-200/95 leading-relaxed">
+      <strong class="font-semibold text-emerald-300">Nota Sin Gluten:</strong> Incluye nuestra cerveza específica sin gluten y bebidas naturalmente sin gluten. Si eres celíaco/a, indícalo siempre en barra para evitar contaminación cruzada.
+    </div>
+
+    <!-- Dynamic Menu Sections Container -->
+    <div id="menuContainer" class="space-y-8" aria-live="polite">
+      <!-- Populated dynamically by app.js -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden py-14 px-6 text-center rounded-2xl bg-night-800/80 border border-night-700">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-cyan/10 border border-brand-cyan/25 flex items-center justify-center text-brand-cyan mb-3" aria-hidden="true">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+          <path d="M8 11h6" />
+        </svg>
+      </div>
+      <h2 class="font-display text-lg font-bold text-white">No encontramos resultados</h2>
+      <p id="emptyStateHint" class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
+        Prueba con otro término o limpia los filtros activos para ver toda la carta.
+      </p>
+      <button
+        id="emptyResetBtn"
+        type="button"
+        class="mt-4 inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-xl bg-brand-cyan hover:bg-cyan-300 text-night-950 font-display font-bold text-xs transition-all active:scale-95 shadow-cyan-glow"
+      >
+        Mostrar toda la carta
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer id="siteFooter" class="mt-auto border-t border-night-700/80 bg-night-900/85">
+    <div class="max-w-2xl mx-auto px-4 py-7 space-y-5">
+      <!-- Legal & Allergen Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-night-800 border border-night-700 text-slate-200">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand-yellow/20 text-brand-price text-[10px] font-extrabold">+18</span>
+          Consumo responsable
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-night-800 border border-night-700 text-slate-200">
+          IVA incluido en todos los precios
+        </span>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 leading-relaxed max-w-md mx-auto">
+        Prohibida la venta y el consumo de bebidas alcohólicas a menores de 18 años.
+        ¿Alergias o intolerancias? Pregunta a nuestro equipo en barra.
+      </p>
+
+      <!-- Venue Summary -->
+      <div class="text-center text-xs text-slate-400 space-y-1">
+        <p class="font-display text-lg font-extrabold tracking-tight">
+          <span class="text-brand-cyan">La</span>
+          <span class="text-brand-yellow">Despis</span><span class="text-brand-cyan">tá</span>
+          <span class="text-slate-400 font-semibold text-sm">· Lounge Bar &amp; Terraza</span>
+        </p>
+        <p>C. Gonzalo Gallas, 3 · Granada ·
+          <a href="https://instagram.com/ladespista" target="_blank" rel="noopener noreferrer" class="text-brand-cyan hover:text-cyan-300 underline underline-offset-2">
+            @ladespista
+          </a>
+        </p>
+      </div>
+
+      <!-- Discreet Demo Mode Toggle -->
+      <div class="pt-3 border-t border-night-700/60 flex flex-col items-center gap-2">
+        <button
+          id="demoModeToggle"
+          type="button"
+          aria-pressed="false"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[11px] font-medium text-slate-400 hover:text-brand-cyan bg-white/[0.02] hover:bg-brand-cyan/10 border border-night-700 hover:border-brand-cyan/40 transition-all active:scale-95"
+        >
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <span id="demoToggleLabel">Modo Demo / Editar precio rápido</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Back-to-Top Button -->
+  <button
+    id="backToTopBtn"
+    type="button"
+    aria-label="Volver arriba"
+    class="fixed right-4 bottom-5 z-30 w-11 h-11 rounded-full bg-night-800/95 hover:bg-night-750 border border-brand-cyan/50 text-brand-cyan shadow-cyan-glow flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-200 active:scale-90"
+  >
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6" />
+    </svg>
+  </button>
+
+  <!-- Active Demo Mode Dock -->
+  <div
+    id="demoBanner"
+    class="hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-3 pt-1 pointer-events-none safe-bottom"
+    role="region"
+    aria-label="Controles de Modo Demo"
+  >
+    <div class="pointer-events-auto max-w-2xl mx-auto rounded-2xl bg-night-800/95 backdrop-blur-xl border border-brand-cyan/50 shadow-[0_12px_40px_rgba(0,0,0,0.82)] px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan animate-pulse shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <p class="font-display text-xs font-bold text-cyan-200 leading-tight">
+            Modo Demo activo <span id="demoChangesBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-md bg-brand-yellow/20 text-brand-price text-[10px]">0 cambios</span>
+          </p>
+          <p class="text-[11px] text-slate-300 truncate">Toca cualquier precio para actualizarlo sin reimprimir QR</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 ml-auto">
+        <button
+          id="quickPickItemBtn"
+          type="button"
+          class="min-h-[34px] px-2.5 py-1 rounded-lg bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/40 text-[11px] font-semibold text-cyan-200 transition-colors"
+        >
+          Elegir producto
+        </button>
+        <button
+          id="resetDemoPricesBtn"
+          type="button"
+          class="hidden min-h-[34px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-night-700 text-[11px] font-semibold text-slate-200 transition-colors"
+        >
+          Restaurar
+        </button>
+        <button
+          id="exitDemoBtn"
+          type="button"
+          class="min-h-[34px] px-3 py-1 rounded-lg bg-brand-cyan hover:bg-cyan-300 text-night-950 font-display text-[11px] font-extrabold transition-colors"
+        >
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Price Edit Modal -->
+  <div
+    id="priceEditModal"
+    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <!-- Backdrop -->
+    <div id="modalBackdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+    <!-- Sheet / Dialog Panel -->
+    <div class="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-night-800 border-t sm:border border-brand-cyan/40 shadow-2xl p-5 pb-6 safe-bottom animate-sheet">
+      <div class="w-10 h-1 rounded-full bg-white/15 mx-auto mb-4 sm:hidden" aria-hidden="true"></div>
+
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-cyan bg-brand-cyan/15 border border-brand-cyan/35 px-2 py-0.5 rounded-full">
+            Edición en vivo · Demo QR
+          </span>
+          <h2 id="modalTitle" class="font-display text-lg font-bold text-white mt-1.5">Editar precio rápido</h2>
+          <p id="modalSubtitle" class="text-xs text-slate-400 mt-0.5">
+            El cambio se refleja al instante en la carta en memoria.
+          </p>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Cerrar ventana"
+          class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="priceEditForm" class="space-y-4">
+        <!-- Product Selector -->
+        <div>
+          <label for="editProductSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Producto</label>
+          <select
+            id="editProductSelect"
+            class="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-night-900 border border-night-700 focus:border-brand-cyan text-sm text-white outline-none"
+          ></select>
+        </div>
+
+        <!-- Price Input -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="editPriceInput" class="text-xs font-semibold text-slate-300">Nuevo precio (€ o texto)</label>
+            <span id="originalPriceHint" class="text-[11px] text-slate-400">Original: --</span>
+          </div>
+          <div class="relative">
+            <input
+              id="editPriceInput"
+              type="text"
+              autocomplete="off"
+              required
+              placeholder="Ej: 3,50 o Preguntar"
+              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-night-900 border border-brand-cyan/45 focus:border-brand-cyan focus:ring-2 focus:ring-brand-cyan/20 text-lg font-display font-bold text-brand-price tabular-nums outline-none"
+            />
+          </div>
+
+          <!-- One-tap Quick Delta Buttons -->
+          <div class="grid grid-cols-4 gap-2 mt-2.5">
+            <button type="button" data-delta="-0.5" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-slate-200 transition-colors active:scale-95">
+              -0,50 €
+            </button>
+            <button type="button" data-delta="-0.1" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-slate-200 transition-colors active:scale-95">
+              -0,10 €
+            </button>
+            <button type="button" data-delta="0.1" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-brand-price transition-colors active:scale-95">
+              +0,10 €
+            </button>
+            <button type="button" data-delta="0.5" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-brand-price transition-colors active:scale-95">
+              +0,50 €
+            </button>
+          </div>
+        </div>
+
+        <p id="editPriceError" class="hidden text-xs text-rose-400 font-medium"></p>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2.5 pt-1">
+          <button
+            id="restoreSingleBtn"
+            type="button"
+            class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-night-700 text-xs font-semibold text-slate-300 transition-colors"
+          >
+            Original
+          </button>
+          <button
+            type="submit"
+            class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-brand-cyan hover:bg-cyan-300 text-night-950 font-display text-sm font-extrabold transition-all active:scale-[0.98] shadow-cyan-glow"
+          >
+            Actualizar en carta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-xl bg-night-800/95 border border-brand-cyan/55 text-xs font-semibold text-cyan-100 shadow-2xl opacity-0 pointer-events-none translate-y-2 transition-all duration-200 text-center"
+  ></div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

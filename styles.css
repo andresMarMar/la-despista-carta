@@ -1,0 +1,308 @@
+/* ==========================================================================
+   La Despistá · Carta Digital (Urban Botanical Neon Lounge Theme)
+   Dark lounge (#080b11 / #0d131f) + subtle dark foliage (#062319)
+   + vibrant turquoise cyan (#00c4cc) & warm neon yellow (#fbb034)
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #080b11;
+  --bg-deep: #0d131f;
+  --bg-card: #111827;
+  --border-card: #1e293b;
+  --accent-botanic: #062319;
+  --accent-cyan: #00c4cc;
+  --accent-cyan-alt: #06b6d4;
+  --accent-yellow: #fbb034;
+  --accent-price: #fbbf24;
+  --sticky-offset: 172px;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: rgba(0, 196, 204, 0.18);
+}
+
+/* Ambient dark botanical wall + cyan/yellow neon halo */
+.ambient-bg {
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(6, 35, 25, 0.72) 0%, rgba(8, 11, 17, 0) 68%),
+    linear-gradient(180deg, #080b11 0%, #0b111c 55%, #080b11 100%);
+}
+
+.ambient-botanic {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 28%, rgba(6, 35, 25, 0.55) 0%, rgba(6, 35, 25, 0) 48%),
+    radial-gradient(circle at 82% 72%, rgba(6, 35, 25, 0.42) 0%, rgba(6, 35, 25, 0) 52%);
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(115px);
+  will-change: transform;
+}
+
+.ambient-orb-cyan {
+  width: 340px;
+  height: 340px;
+  top: -120px;
+  left: -95px;
+  opacity: 0.22;
+  background: radial-gradient(circle, rgba(0, 196, 204, 0.75) 0%, rgba(6, 182, 212, 0) 72%);
+}
+
+.ambient-orb-yellow {
+  width: 310px;
+  height: 310px;
+  top: 40px;
+  right: -130px;
+  opacity: 0.16;
+  background: radial-gradient(circle, rgba(251, 176, 52, 0.72) 0%, rgba(245, 158, 11, 0) 72%);
+}
+
+/* Circular official brand emblem with crisp turquoise/yellow neon aura */
+.brand-emblem {
+  border: 2px solid rgba(0, 196, 204, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(8, 11, 17, 0.85),
+    0 0 22px -4px rgba(0, 196, 204, 0.45),
+    0 0 18px -6px rgba(251, 176, 52, 0.35);
+}
+
+/* Subtle neon glow on main brand wordmark */
+.neon-title {
+  text-shadow: 0 0 20px rgba(0, 196, 204, 0.22);
+}
+
+/* Hide scrollbars cleanly on horizontal chip/category strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Remove default WebKit search clear icon (we use our custom touch button) */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+}
+
+/* Quick Filter Chips */
+.filter-chip {
+  background-color: rgba(17, 24, 39, 0.92);
+  border: 1px solid #1e293b;
+  color: #cbd5e1;
+}
+
+.filter-chip:hover {
+  border-color: rgba(0, 196, 204, 0.45);
+  color: #ffffff;
+}
+
+.filter-chip-active {
+  background: linear-gradient(135deg, rgba(0, 196, 204, 0.2), rgba(6, 182, 212, 0.08));
+  border-color: rgba(0, 196, 204, 0.75);
+  color: #a5f3fc;
+  box-shadow: 0 0 18px -6px rgba(0, 196, 204, 0.5);
+}
+
+.filter-chip-active[data-filter="sin-alcohol"] {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(0, 196, 204, 0.1));
+  border-color: rgba(0, 196, 204, 0.8);
+  color: #cffafe;
+  box-shadow: 0 0 18px -6px rgba(0, 196, 204, 0.55);
+}
+
+.filter-chip-active[data-filter="sin-gluten"] {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 35, 25, 0.55));
+  border-color: rgba(52, 211, 153, 0.7);
+  color: #a7f3d0;
+  box-shadow: 0 0 18px -6px rgba(16, 185, 129, 0.45);
+}
+
+.filter-chip-active[data-filter="packs-botellas"] {
+  background: linear-gradient(135deg, rgba(251, 176, 52, 0.2), rgba(0, 196, 204, 0.1));
+  border-color: rgba(251, 176, 52, 0.75);
+  color: #fef08a;
+  box-shadow: 0 0 18px -6px rgba(251, 176, 52, 0.45);
+}
+
+/* Horizontal Category Navigation Pills (Turquoise neon active, no browns) */
+.cat-pill {
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+}
+
+.cat-pill:hover {
+  color: #f8fafc;
+  background-color: rgba(0, 196, 204, 0.08);
+  border-color: rgba(0, 196, 204, 0.22);
+}
+
+.cat-pill-active {
+  background: linear-gradient(135deg, #00c4cc 0%, #06b6d4 100%);
+  color: #061318;
+  border-color: #22d3ee;
+  font-weight: 700;
+  box-shadow: 0 4px 18px -4px rgba(0, 196, 204, 0.6);
+}
+
+.cat-pill-active:hover {
+  background: linear-gradient(135deg, #1ad3db 0%, #22d3ee 100%);
+  color: #061318;
+}
+
+/* Menu Section Scroll Offset */
+.menu-section {
+  scroll-margin-top: var(--sticky-offset);
+}
+
+/* Menu Item Cards (#111827 polished dark surface, #1e293b border, subtle turquoise hover sheen) */
+.menu-card {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(13, 19, 31, 0.98) 100%);
+  border: 1px solid #1e293b;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+}
+
+.menu-card:hover {
+  border-color: rgba(0, 196, 204, 0.36);
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.8), 0 0 20px -10px rgba(0, 196, 204, 0.28);
+}
+
+.menu-card-featured {
+  background: linear-gradient(135deg, rgba(0, 196, 204, 0.11) 0%, rgba(17, 24, 39, 0.97) 52%, rgba(251, 176, 52, 0.1) 100%);
+  border-color: rgba(0, 196, 204, 0.38);
+}
+
+.menu-card-featured:hover {
+  border-color: rgba(0, 196, 204, 0.62);
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.82), 0 0 24px -10px rgba(0, 196, 204, 0.38);
+}
+
+/* Price Pill & Demo Mode Editable State */
+.price-pill {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body.demo-mode-active .menu-card {
+  cursor: pointer;
+}
+
+body.demo-mode-active .menu-card:hover {
+  border-color: rgba(0, 196, 204, 0.52);
+}
+
+body.demo-mode-active .price-btn {
+  cursor: pointer;
+  min-height: 36px;
+  border: 1px dashed rgba(0, 196, 204, 0.8);
+  background-color: rgba(0, 196, 204, 0.12);
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px rgba(0, 196, 204, 0.14);
+  transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+body.demo-mode-active .price-btn:hover {
+  background-color: rgba(0, 196, 204, 0.22);
+  border-color: #22d3ee;
+}
+
+body.demo-mode-active .price-btn:active {
+  transform: scale(0.95);
+}
+
+/* Brief neon turquoise-yellow flash when a price is updated in Demo Mode */
+@keyframes priceFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 196, 204, 0.75);
+    background-color: rgba(0, 196, 204, 0.28);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(0, 196, 204, 0);
+    background-color: transparent;
+  }
+}
+
+.price-updated-flash {
+  animation: priceFlash 850ms ease-out;
+  border-radius: 0.75rem;
+}
+
+/* Search highlight mark */
+mark.search-mark {
+  background-color: rgba(0, 196, 204, 0.28);
+  color: #cffafe;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+
+/* Bottom Sheet Animation */
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet {
+  animation: sheetUp 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Toast visible state */
+#toast.toast-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+/* Back-to-top visible state & spacing when Demo Dock is open */
+#backToTopBtn.btn-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+body.demo-mode-active #backToTopBtn {
+  bottom: 5.5rem;
+}
+
+body.demo-mode-active #siteFooter {
+  padding-bottom: 5.5rem;
+}
+
+/* iOS safe-area helper */
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-sheet,
+  .price-updated-flash {
+    animation: none;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
