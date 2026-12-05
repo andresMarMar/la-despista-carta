@@ -272,6 +272,69 @@
       <strong class="font-semibold text-emerald-300">Nota Sin Gluten:</strong> Incluye nuestra cerveza específica sin gluten y bebidas naturalmente sin gluten. Si eres celíaco/a, indícalo siempre en barra para evitar contaminación cruzada.
     </div>
 
+    <!-- Subtle Loading Skeleton (shown while fetching remote Google Sheets CSV) -->
+    <div id="menuLoadingState" class="hidden space-y-6" role="status" aria-live="polite" aria-label="Cargando carta actualizada">
+      <div class="flex items-center justify-center gap-2.5 py-2">
+        <span class="brand-spinner w-4 h-4 rounded-full shrink-0" aria-hidden="true"></span>
+        <span class="font-display text-xs font-semibold tracking-wide text-cyan-200/90">
+          Sincronizando carta en tiempo real...
+        </span>
+      </div>
+
+      <!-- Skeleton Section 1 -->
+      <div class="space-y-3" aria-hidden="true">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 rounded-full bg-gradient-to-b from-brand-cyan/60 to-brand-yellow/60"></span>
+          <div class="skeleton-bar h-6 w-32 rounded-lg"></div>
+        </div>
+        <div class="space-y-2.5">
+          <div class="skeleton-card rounded-2xl px-4 py-4 flex items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="skeleton-bar h-4 w-44 rounded-md"></div>
+              <div class="skeleton-bar h-3 w-28 rounded-md opacity-70"></div>
+            </div>
+            <div class="skeleton-bar h-5 w-14 rounded-md"></div>
+          </div>
+          <div class="skeleton-card rounded-2xl px-4 py-4 flex items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="skeleton-bar h-4 w-52 rounded-md"></div>
+            </div>
+            <div class="skeleton-bar h-5 w-14 rounded-md"></div>
+          </div>
+          <div class="skeleton-card rounded-2xl px-4 py-4 flex items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="skeleton-bar h-4 w-36 rounded-md"></div>
+              <div class="skeleton-bar h-3 w-48 rounded-md opacity-70"></div>
+            </div>
+            <div class="skeleton-bar h-5 w-14 rounded-md"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skeleton Section 2 -->
+      <div class="space-y-3" aria-hidden="true">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 rounded-full bg-brand-cyan/50"></span>
+          <div class="skeleton-bar h-6 w-40 rounded-lg"></div>
+        </div>
+        <div class="space-y-2.5">
+          <div class="skeleton-card rounded-2xl px-4 py-4 flex items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="skeleton-bar h-4 w-40 rounded-md"></div>
+              <div class="skeleton-bar h-3 w-56 rounded-md opacity-70"></div>
+            </div>
+            <div class="skeleton-bar h-5 w-14 rounded-md"></div>
+          </div>
+          <div class="skeleton-card rounded-2xl px-4 py-4 flex items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="skeleton-bar h-4 w-48 rounded-md"></div>
+            </div>
+            <div class="skeleton-bar h-5 w-14 rounded-md"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Dynamic Menu Sections Container -->
     <div id="menuContainer" class="space-y-8" aria-live="polite">
       <!-- Populated dynamically by app.js -->

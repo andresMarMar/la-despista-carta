@@ -2,9 +2,28 @@
   'use strict';
 
   /* ========================================================================
-     1. MENU CATALOG DATA (La Despistá · C. Gonzalo Gallas, 3, Granada)
+     0. GOOGLE SHEETS CSV DATA SOURCE CONFIGURATION
+     ========================================================================
+     Para activar la sincronización en tiempo real desde Google Sheets:
+     1. En Google Sheets ve a: Archivo -> Compartir -> Publicar en la web.
+     2. Elige la hoja de la carta y el formato "Valores separados por comas (.csv)".
+     3. Copia la URL generada y pégala en `googleSheetsCsvUrl`.
+     También puedes probar cualquier hoja sin editar código pasando `?sheet=URL_CSV`.
+
+     Columnas esperadas en la hoja:
+     categoria_id, categoria_nombre, categoria_icono, item_nombre,
+     item_precio, item_descripcion, item_etiquetas, disponible
      ======================================================================== */
-  const MENU_CATEGORIES = [
+  const DATA_SOURCE_CONFIG = {
+    googleSheetsCsvUrl: '',
+    fetchTimeoutMs: 6500,
+    bypassCache: true,
+  };
+
+  /* ========================================================================
+     1. LOCAL FALLBACK MENU CATALOG (La Despistá · C. Gonzalo Gallas, 3, Granada)
+     ======================================================================== */
+  const FALLBACK_MENU_CATEGORIES = [
     {
       id: 'cervezas',
       name: 'Cervezas',
@@ -617,28 +636,514 @@
   ];
 
   /* ========================================================================
-     2. STATE & INDEXING
+     2. STATE & DYNAMIC CATALOG INDEXING
      ======================================================================== */
   const itemLookup = new Map();
   const categoryByItemId = new Map();
 
-  MENU_CATEGORIES.forEach((cat) => {
-    cat.items.forEach((item) => {
-      itemLookup.set(item.id, item);
-      categoryByItemId.set(item.id, cat);
-    });
-  });
-
   const state = {
+    categories: FALLBACK_MENU_CATEGORIES,
+    dataSource: 'local-fallback', // 'local-fallback' | 'google-sheets'
+    isLoading: false,
     query: '',
     filter: 'all', // 'all' | 'sin-alcohol' | 'sin-gluten' | 'packs-botellas'
-    activeCategoryId: MENU_CATEGORIES[0].id,
+    activeCategoryId: FALLBACK_MENU_CATEGORIES[0].id,
     demoMode: false,
     // In-memory price overrides: itemId -> { price?: number, priceText?: string, wholeEuroDefault?: boolean }
     priceOverrides: new Map(),
     lastEditedItemId: null,
     scrollLockUntil: 0,
   };
+
+  function rebuildCatalogIndex(categories) {
+    itemLookup.clear();
+    categoryByItemId.clear();
+
+    const safeCategories = Array.isArray(categories) && categories.length > 0
+      ? categories
+      : FALLBACK_MENU_CATEGORIES;
+
+    state.categories = safeCategories;
+    safeCategories.forEach((cat) => {
+      cat.items.forEach((item) => {
+        itemLookup.set(item.id, item);
+        categoryByItemId.set(item.id, cat);
+      });
+    });
+
+    if (!safeCategories.some((c) => c.id === state.activeCategoryId)) {
+      state.activeCategoryId = safeCategories[0].id;
+    }
+  }
+
+  rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
+
+  /* ========================================================================
+     2B. GOOGLE SHEETS CSV PARSER & REMOTE SYNC
+     ======================================================================== */
+  const KNOWN_SHORT_NAMES = {
+    'smoothies-sin-alcohol': 'Smoothies 0,0%',
+    'smoothies-con-alcohol': 'Smoothies +18',
+    'ginebras-premium': 'Gin Premium',
+  };
+
+  function slugify(str) {
+    return normalizeText(str)
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'categoria';
+  }
+
+  function detectCsvDelimiter(text) {
+    const firstLine = String(text || '').split(/\r?\n/, 1)[0] || '';
+    let inQuotes = false;
+    let commas = 0;
+    let semicolons = 0;
+
+    for (let i = 0; i < firstLine.length; i++) {
+      const ch = firstLine[i];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (!inQuotes) {
+        if (ch === ',') commas++;
+        else if (ch === ';') semicolons++;
+      }
+    }
+
+    return commas === 0 && semicolons > 0 ? ';' : ',';
+  }
+
+  /**
+   * Lightweight RFC-4180 compliant CSV parser.
+   * Handles UTF-8 BOM, quoted fields, escaped quotes (""), multiline cells and CRLF/LF.
+   */
+  function parseCsv(csvText) {
+    const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+    if (!cleanText.trim()) return [];
+
+    const delimiter = detectCsvDelimiter(cleanText);
+    const matrix = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < cleanText.length; i++) {
+      const ch = cleanText[i];
+
+      if (inQuotes) {
+        if (ch === '"') {
+          if (cleanText[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delimiter) {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && cleanText[i + 1] === '\n') {
+          i++;
+        }
+        row.push(field);
+        if (row.some((cell) => cell.trim() !== '')) {
+          matrix.push(row);
+        }
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+
+    // Flush final field/row
+    row.push(field);
+    if (row.some((cell) => cell.trim() !== '')) {
+      matrix.push(row);
+    }
+
+    if (matrix.length < 2) return [];
+
+    const headers = matrix[0].map((h) =>
+      normalizeText(h)
+        .trim()
+        .replace(/[\s-]+/g, '_')
+    );
+
+    const records = [];
+    for (let r = 1; r < matrix.length; r++) {
+      const values = matrix[r];
+      const obj = {};
+      for (let c = 0; c < headers.length; c++) {
+        const key = headers[c];
+        if (!key) continue;
+        obj[key] = values[c] !== undefined ? values[c].trim() : '';
+      }
+      records.push(obj);
+    }
+
+    return records;
+  }
+
+  function isRowAvailable(rawValue) {
+    const val = String(rawValue == null ? '' : rawValue).trim().toUpperCase();
+    if (!val) return true;
+    return val !== 'NO' && val !== 'FALSE' && val !== 'FALSO';
+  }
+
+  function parseSheetPrice(rawPrice) {
+    const trimmed = String(rawPrice || '').trim();
+    if (!trimmed) {
+      return { priceText: 'Preguntar' };
+    }
+
+    const hasPlusPrefix = /^\+/.test(trimmed);
+    const numericCandidate = trimmed
+      .replace(/\s*€\s*$/u, '')
+      .replace(/^\+/, '')
+      .trim()
+      .replace(',', '.');
+
+    if (/^-?\d+(\.\d+)?$/.test(numericCandidate)) {
+      const value = Number(numericCandidate);
+      if (Number.isFinite(value) && value >= 0) {
+        const rounded = Math.round(value * 100) / 100;
+        const hadDecimals = /[.,]/.test(trimmed);
+        return {
+          price: rounded,
+          pricePrefix: hasPlusPrefix ? '+' : undefined,
+          wholeEuroDefault: !hadDecimals && Number.isInteger(rounded) && rounded >= 20,
+        };
+      }
+    }
+
+    return { priceText: trimmed };
+  }
+
+  function parseSheetTags(rawEtiquetas, categoryId) {
+    // Protect decimal comma inside "0,0%" before splitting tags by comma/semicolon/pipe
+    const protectedStr = String(rawEtiquetas || '').replace(/(\d),(\d)/g, '$1.$2');
+    const tokens = protectedStr
+      .split(/[,;|]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const filterTags = new Set();
+    const keywords = [];
+    let badge = null;
+    let featured = false;
+
+    for (const rawToken of tokens) {
+      const norm = normalizeText(rawToken);
+
+      if (
+        norm === 'sin-alcohol' ||
+        norm === 'sin alcohol' ||
+        norm === '0.0%' ||
+        norm === '0.0' ||
+        norm === '0.0% sin alcohol'
+      ) {
+        filterTags.add('sin-alcohol');
+        if (!badge && (norm.includes('0.0') || categoryId === 'mojitos')) {
+          badge = {
+            label: norm === '0.0% sin alcohol' ? '0,0% Sin Alcohol' : '0,0%',
+            tone: 'cyan',
+          };
+        }
+        continue;
+      }
+
+      if (
+        norm === 'sin-gluten' ||
+        norm === 'sin gluten' ||
+        norm === 'gluten-free' ||
+        norm === 'celiacos' ||
+        norm === 'apto celiacos'
+      ) {
+        filterTags.add('sin-gluten');
+        keywords.push('celiacos', 'gluten free');
+        if (!badge && (categoryId === 'cervezas' || norm === 'sin gluten')) {
+          badge = { label: 'Sin Gluten', tone: 'emerald' };
+        }
+        continue;
+      }
+
+      if (
+        norm === 'packs-botellas' ||
+        norm === 'packs & botellas' ||
+        norm === 'packs y botellas' ||
+        norm === 'packs' ||
+        norm === 'pack' ||
+        norm === 'botellas' ||
+        norm === 'botella' ||
+        norm === 'vip'
+      ) {
+        filterTags.add('packs-botellas');
+        if (!badge && norm === 'botella') {
+          badge = { label: 'Botella', tone: 'amber' };
+        }
+        continue;
+      }
+
+      if (norm === 'destacado' || norm === 'featured' || norm === 'estrella') {
+        featured = true;
+        continue;
+      }
+
+      if (
+        norm === 'especialidad' ||
+        norm === 'pack estrella' ||
+        norm === 'reserva' ||
+        norm === 'single malt' ||
+        norm === 'con alcohol' ||
+        norm === 'novedad'
+      ) {
+        if (norm === 'pack estrella') {
+          filterTags.add('packs-botellas');
+          featured = true;
+        }
+        badge = { label: rawToken, tone: 'amber' };
+        continue;
+      }
+
+      // Preserve any other custom label as searchable keyword
+      keywords.push(rawToken);
+    }
+
+    return {
+      tags: Array.from(filterTags),
+      keywords,
+      badge,
+      featured,
+    };
+  }
+
+  /**
+   * Transforms parsed CSV rows with columns:
+   * categoria_id, categoria_nombre, categoria_icono, item_nombre,
+   * item_precio, item_descripcion, item_etiquetas, disponible
+   */
+  function buildCategoriesFromCsvRows(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return [];
+
+    const categoryMap = new Map();
+    const orderedCategories = [];
+
+    rows.forEach((row, index) => {
+      if (!isRowAvailable(row.disponible)) return;
+
+      const itemName = String(row.item_nombre || '').trim();
+      if (!itemName) return;
+
+      const rawCatName = String(row.categoria_nombre || '').trim();
+      const rawCatId = String(row.categoria_id || '').trim();
+      const catId = slugify(rawCatId || rawCatName || 'carta');
+      const catName = rawCatName || rawCatId || 'Carta';
+      const catIcon = String(row.categoria_icono || '').trim();
+
+      let category = categoryMap.get(catId);
+      if (!category) {
+        category = {
+          id: catId,
+          name: catName,
+          shortName: KNOWN_SHORT_NAMES[catId] || catName,
+          icon: catIcon,
+          subtitle: '',
+          accent: catId === 'smoothies-sin-alcohol' || catId === 'refrescos' || catId === 'vodka' ? 'blue' : 'amber',
+          compactGrid: catId === 'smoothies-con-alcohol',
+          items: [],
+        };
+        categoryMap.set(catId, category);
+        orderedCategories.push(category);
+      } else if (!category.icon && catIcon) {
+        category.icon = catIcon;
+      }
+
+      const priceInfo = parseSheetPrice(row.item_precio);
+      const tagInfo = parseSheetTags(row.item_etiquetas, catId);
+      const description = String(row.item_descripcion || '').trim();
+
+      const item = {
+        id: `gs-${catId}-${index + 1}-${slugify(itemName).slice(0, 24)}`,
+        name: itemName,
+        description: description || undefined,
+        price: priceInfo.price,
+        priceText: priceInfo.priceText,
+        pricePrefix: priceInfo.pricePrefix,
+        wholeEuroDefault: Boolean(priceInfo.wholeEuroDefault),
+        badge: tagInfo.badge || undefined,
+        featured: tagInfo.featured,
+        keywords: tagInfo.keywords.length > 0 ? tagInfo.keywords : undefined,
+        tags: tagInfo.tags,
+      };
+
+      category.items.push(item);
+    });
+
+    // Infer clean dynamic section badges when appropriate
+    orderedCategories.forEach((cat) => {
+      if (cat.id === 'botellas') {
+        cat.sectionBadge = { label: 'Packs VIP', tone: 'amber' };
+      } else if (cat.id === 'smoothies-sin-alcohol' || cat.id === 'smoothies-con-alcohol') {
+        cat.sectionBadge = {
+          label: '',
+          tone: cat.id === 'smoothies-sin-alcohol' ? 'blue' : 'amber',
+        };
+      }
+    });
+
+    return orderedCategories.filter((cat) => cat.items.length > 0);
+  }
+
+  function resolveRemoteCsvUrl() {
+    try {
+      const params = new URLSearchParams(window.location ? window.location.search : '');
+      const overrideUrl = (params.get('sheet') || '').trim();
+      if (/^https?:\/\//i.test(overrideUrl)) {
+        return overrideUrl;
+      }
+    } catch (_err) {
+      // Ignore malformed query strings
+    }
+    return String(DATA_SOURCE_CONFIG.googleSheetsCsvUrl || '').trim();
+  }
+
+  function buildFetchUrl(baseUrl) {
+    if (!DATA_SOURCE_CONFIG.bypassCache) return baseUrl;
+    const separator = baseUrl.includes('?') ? '&' : '?';
+    return `${baseUrl}${separator}_ts=${Date.now()}`;
+  }
+
+  function setLoadingState(loading) {
+    state.isLoading = Boolean(loading);
+    if (els.menuLoadingState) {
+      els.menuLoadingState.classList.toggle('hidden', !state.isLoading);
+    }
+    if (state.isLoading) {
+      els.menuContainer.classList.add('hidden');
+      els.emptyState.classList.add('hidden');
+      els.statusBar.classList.add('hidden');
+      els.glutenNotice.classList.add('hidden');
+    } else {
+      els.menuContainer.classList.remove('hidden');
+    }
+  }
+
+  async function loadCatalogData() {
+    const remoteUrl = resolveRemoteCsvUrl();
+    if (!remoteUrl) {
+      state.dataSource = 'local-fallback';
+      rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
+      setLoadingState(false);
+      renderMenu();
+      handleScroll();
+      return;
+    }
+
+    setLoadingState(true);
+
+    let timeoutId = null;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+    try {
+      if (controller && DATA_SOURCE_CONFIG.fetchTimeoutMs > 0) {
+        timeoutId = setTimeout(() => controller.abort(), DATA_SOURCE_CONFIG.fetchTimeoutMs);
+      }
+
+      const response = await fetch(buildFetchUrl(remoteUrl), {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} al cargar Google Sheets CSV`);
+      }
+
+      const csvText = await response.text();
+      const rows = parseCsv(csvText);
+      const remoteCategories = buildCategoriesFromCsvRows(rows);
+
+      if (remoteCategories.length === 0) {
+        throw new Error('La hoja CSV no contiene productos disponibles válidos');
+      }
+
+      state.dataSource = 'google-sheets';
+      state.priceOverrides.clear();
+      rebuildCatalogIndex(remoteCategories);
+    } catch (error) {
+      console.warn('[La Despistá] Fallo al sincronizar Google Sheets, usando carta local de respaldo:', error);
+      state.dataSource = 'local-fallback';
+      rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      setLoadingState(false);
+      renderMenu();
+      syncStickyOffset();
+      handleScroll();
+    }
+  }
+
+  function exportFallbackAsCsv() {
+    const header = [
+      'categoria_id',
+      'categoria_nombre',
+      'categoria_icono',
+      'item_nombre',
+      'item_precio',
+      'item_descripcion',
+      'item_etiquetas',
+      'disponible',
+    ];
+
+    const escapeCsvCell = (value) => {
+      const str = String(value == null ? '' : value);
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const lines = [header.join(',')];
+    FALLBACK_MENU_CATEGORIES.forEach((cat) => {
+      cat.items.forEach((item) => {
+        const descParts = [];
+        if (item.description) descParts.push(item.description);
+        if (Array.isArray(item.pills) && item.pills.length > 0) {
+          descParts.push(item.pills.join(', '));
+        }
+
+        const etiquetas = [...(item.tags || [])];
+        if (item.featured) etiquetas.push('destacado');
+        if (item.badge && !etiquetas.includes(normalizeText(item.badge.label))) {
+          etiquetas.push(item.badge.label);
+        }
+
+        const priceStr = formatItemPrice(item, true).replace(/\s*€$/, '');
+
+        lines.push(
+          [
+            cat.id,
+            cat.name,
+            cat.icon || '',
+            item.name,
+            priceStr,
+            descParts.join(' '),
+            etiquetas.join(', '),
+            'SI',
+          ]
+            .map(escapeCsvCell)
+            .join(',')
+        );
+      });
+    });
+
+    return lines.join('\n');
+  }
 
   /* ========================================================================
      3. FORMATTERS & TEXT HELPERS
@@ -842,7 +1347,7 @@
     const normQuery = normalizeText(state.query).trim();
     const result = [];
 
-    for (const cat of MENU_CATEGORIES) {
+    for (const cat of state.categories) {
       const matchingItems = cat.items.filter(
         (item) => itemMatchesFilter(item, state.filter) && itemMatchesQuery(item, cat, normQuery)
       );
@@ -870,6 +1375,7 @@
     statusText: document.getElementById('statusText'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     glutenNotice: document.getElementById('glutenNotice'),
+    menuLoadingState: document.getElementById('menuLoadingState'),
     menuContainer: document.getElementById('menuContainer'),
     emptyState: document.getElementById('emptyState'),
     emptyStateHint: document.getElementById('emptyStateHint'),
@@ -922,6 +1428,7 @@
     els.categoryNav.innerHTML = visibleCategories
       .map((cat) => {
         const isActive = cat.id === state.activeCategoryId;
+        const iconPrefix = cat.icon ? `<span class="mr-1" aria-hidden="true">${escapeHtml(cat.icon)}</span>` : '';
         return `
           <button
             type="button"
@@ -929,7 +1436,7 @@
             aria-current="${isActive ? 'true' : 'false'}"
             class="cat-pill ${isActive ? 'cat-pill-active' : ''} shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full font-display text-xs font-semibold tracking-wide whitespace-nowrap"
           >
-            ${escapeHtml(cat.shortName)}
+            ${iconPrefix}${escapeHtml(cat.shortName)}
           </button>
         `;
       })
@@ -1045,7 +1552,7 @@
     }
 
     if (cat.id === 'gofres') {
-      const base = itemLookup.get('gofre-base');
+      const base = itemLookup.get('gofre-base') || cat.items[0];
       if (base) {
         const eff = getEffectivePriceObj(base);
         if (typeof eff.price === 'number') {
@@ -1057,10 +1564,11 @@
       }
     }
 
-    return cat.sectionBadge;
+    return cat.sectionBadge.label ? cat.sectionBadge : null;
   }
 
   function renderMenu() {
+    if (state.isLoading) return;
     const visibleCategories = getFilteredCategories();
     const totalItems = visibleCategories.reduce((sum, cat) => sum + cat.items.length, 0);
     const hasQuery = state.query.trim().length > 0;
@@ -1116,12 +1624,17 @@
           ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
           : 'space-y-2.5';
 
+        const sectionIconHtml = cat.icon
+          ? `<span class="text-lg sm:text-xl leading-none" aria-hidden="true">${escapeHtml(cat.icon)}</span>`
+          : '';
+
         return `
           <section id="cat-${cat.id}" data-section-id="${cat.id}" class="menu-section">
             <div class="flex items-end justify-between gap-3 mb-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2.5">
                   <span class="w-1.5 h-6 rounded-full bg-gradient-to-b ${accentBar} shrink-0 shadow-[0_0_12px_rgba(0,196,204,0.45)]" aria-hidden="true"></span>
+                  ${sectionIconHtml}
                   <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white leading-none tracking-tight">
                     ${escapeHtml(cat.name)}
                   </h2>
@@ -1219,7 +1732,7 @@
   }
 
   function populateModalProductSelect() {
-    els.editProductSelect.innerHTML = MENU_CATEGORIES.map((cat) => {
+    els.editProductSelect.innerHTML = state.categories.map((cat) => {
       const optionsHtml = cat.items
         .map((item) => {
           const priceLabel = formatItemPrice(item, false);
@@ -1251,8 +1764,9 @@
       itemId ||
       state.lastEditedItemId ||
       (getFilteredCategories()[0]?.items[0]?.id) ||
-      MENU_CATEGORIES[0].items[0].id;
+      (state.categories[0]?.items[0]?.id);
 
+    if (!targetId) return;
     syncModalToProduct(targetId);
     els.priceEditModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
@@ -1523,9 +2037,17 @@
   function init() {
     syncStickyOffset();
     bindEvents();
-    renderMenu();
-    handleScroll();
+    loadCatalogData();
   }
+
+  // Public helper API for reloading, inspecting sync source, or exporting template CSV
+  window.LaDespistaCarta = {
+    reload: loadCatalogData,
+    getSource: () => state.dataSource,
+    parseCsv,
+    buildCategoriesFromCsvRows,
+    exportFallbackAsCsv,
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

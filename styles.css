@@ -291,6 +291,45 @@ body.demo-mode-active #siteFooter {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
+/* Subtle Loading Spinner & Skeleton Shimmer (Cyan & Warm Yellow Lounge Palette) */
+.brand-spinner {
+  border: 2px solid rgba(0, 196, 204, 0.22);
+  border-top-color: #00c4cc;
+  border-right-color: #fbb034;
+  animation: brandSpin 0.8s linear infinite;
+}
+
+@keyframes brandSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skeleton-card {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.9) 0%, rgba(13, 19, 31, 0.94) 100%);
+  border: 1px solid #1e293b;
+}
+
+.skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.72) 20%,
+    rgba(0, 196, 204, 0.16) 50%,
+    rgba(30, 41, 59, 0.72) 80%
+  );
+  background-size: 220% 100%;
+  animation: skeletonShimmer 1.45s ease-in-out infinite;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -298,7 +337,9 @@ body.demo-mode-active #siteFooter {
   }
 
   .animate-sheet,
-  .price-updated-flash {
+  .price-updated-flash,
+  .brand-spinner,
+  .skeleton-bar {
     animation: none;
   }
 
