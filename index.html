@@ -182,7 +182,7 @@
           type="search"
           inputmode="search"
           autocomplete="off"
-          placeholder="Buscar bebida, cóctel, gofre, marca..."
+          placeholder="Buscar bebida, cóctel, cerveza, marca..."
           class="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-night-800 border border-night-700 focus:border-brand-cyan focus:ring-2 focus:ring-brand-cyan/25 text-sm text-white placeholder-slate-400 outline-none transition-all"
         />
         <button
@@ -395,22 +395,6 @@
           </a>
         </p>
       </div>
-
-      <!-- Discreet Demo Mode Toggle -->
-      <div class="pt-3 border-t border-night-700/60 flex flex-col items-center gap-2">
-        <button
-          id="demoModeToggle"
-          type="button"
-          aria-pressed="false"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[11px] font-medium text-slate-400 hover:text-brand-cyan bg-white/[0.02] hover:bg-brand-cyan/10 border border-night-700 hover:border-brand-cyan/40 transition-all active:scale-95"
-        >
-          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-          </svg>
-          <span id="demoToggleLabel">Modo Demo / Editar precio rápido</span>
-        </button>
-      </div>
     </div>
   </footer>
 
@@ -425,161 +409,6 @@
       <path d="m18 15-6-6-6 6" />
     </svg>
   </button>
-
-  <!-- Active Demo Mode Dock -->
-  <div
-    id="demoBanner"
-    class="hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-3 pt-1 pointer-events-none safe-bottom"
-    role="region"
-    aria-label="Controles de Modo Demo"
-  >
-    <div class="pointer-events-auto max-w-2xl mx-auto rounded-2xl bg-night-800/95 backdrop-blur-xl border border-brand-cyan/50 shadow-[0_12px_40px_rgba(0,0,0,0.82)] px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan animate-pulse shrink-0" aria-hidden="true"></span>
-        <div class="min-w-0">
-          <p class="font-display text-xs font-bold text-cyan-200 leading-tight">
-            Modo Demo activo <span id="demoChangesBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-md bg-brand-yellow/20 text-brand-price text-[10px]">0 cambios</span>
-          </p>
-          <p class="text-[11px] text-slate-300 truncate">Toca cualquier precio para actualizarlo sin reimprimir QR</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 ml-auto">
-        <button
-          id="quickPickItemBtn"
-          type="button"
-          class="min-h-[34px] px-2.5 py-1 rounded-lg bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/40 text-[11px] font-semibold text-cyan-200 transition-colors"
-        >
-          Elegir producto
-        </button>
-        <button
-          id="resetDemoPricesBtn"
-          type="button"
-          class="hidden min-h-[34px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-night-700 text-[11px] font-semibold text-slate-200 transition-colors"
-        >
-          Restaurar
-        </button>
-        <button
-          id="exitDemoBtn"
-          type="button"
-          class="min-h-[34px] px-3 py-1 rounded-lg bg-brand-cyan hover:bg-cyan-300 text-night-950 font-display text-[11px] font-extrabold transition-colors"
-        >
-          Listo
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Quick Price Edit Modal -->
-  <div
-    id="priceEditModal"
-    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalTitle"
-  >
-    <!-- Backdrop -->
-    <div id="modalBackdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
-
-    <!-- Sheet / Dialog Panel -->
-    <div class="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-night-800 border-t sm:border border-brand-cyan/40 shadow-2xl p-5 pb-6 safe-bottom animate-sheet">
-      <div class="w-10 h-1 rounded-full bg-white/15 mx-auto mb-4 sm:hidden" aria-hidden="true"></div>
-
-      <div class="flex items-start justify-between gap-3 mb-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-cyan bg-brand-cyan/15 border border-brand-cyan/35 px-2 py-0.5 rounded-full">
-            Edición en vivo · Demo QR
-          </span>
-          <h2 id="modalTitle" class="font-display text-lg font-bold text-white mt-1.5">Editar precio rápido</h2>
-          <p id="modalSubtitle" class="text-xs text-slate-400 mt-0.5">
-            El cambio se refleja al instante en la carta en memoria.
-          </p>
-        </div>
-        <button
-          id="closeModalBtn"
-          type="button"
-          aria-label="Cerrar ventana"
-          class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="priceEditForm" class="space-y-4">
-        <!-- Product Selector -->
-        <div>
-          <label for="editProductSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Producto</label>
-          <select
-            id="editProductSelect"
-            class="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-night-900 border border-night-700 focus:border-brand-cyan text-sm text-white outline-none"
-          ></select>
-        </div>
-
-        <!-- Price Input -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="editPriceInput" class="text-xs font-semibold text-slate-300">Nuevo precio (€ o texto)</label>
-            <span id="originalPriceHint" class="text-[11px] text-slate-400">Original: --</span>
-          </div>
-          <div class="relative">
-            <input
-              id="editPriceInput"
-              type="text"
-              autocomplete="off"
-              required
-              placeholder="Ej: 3,50 o Preguntar"
-              class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-night-900 border border-brand-cyan/45 focus:border-brand-cyan focus:ring-2 focus:ring-brand-cyan/20 text-lg font-display font-bold text-brand-price tabular-nums outline-none"
-            />
-          </div>
-
-          <!-- One-tap Quick Delta Buttons -->
-          <div class="grid grid-cols-4 gap-2 mt-2.5">
-            <button type="button" data-delta="-0.5" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-slate-200 transition-colors active:scale-95">
-              -0,50 €
-            </button>
-            <button type="button" data-delta="-0.1" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-slate-200 transition-colors active:scale-95">
-              -0,10 €
-            </button>
-            <button type="button" data-delta="0.1" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-brand-price transition-colors active:scale-95">
-              +0,10 €
-            </button>
-            <button type="button" data-delta="0.5" class="delta-btn min-h-[38px] rounded-lg bg-night-900 hover:bg-night-750 border border-night-700 text-xs font-semibold text-brand-price transition-colors active:scale-95">
-              +0,50 €
-            </button>
-          </div>
-        </div>
-
-        <p id="editPriceError" class="hidden text-xs text-rose-400 font-medium"></p>
-
-        <!-- Actions -->
-        <div class="flex items-center gap-2.5 pt-1">
-          <button
-            id="restoreSingleBtn"
-            type="button"
-            class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-night-700 text-xs font-semibold text-slate-300 transition-colors"
-          >
-            Original
-          </button>
-          <button
-            type="submit"
-            class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-brand-cyan hover:bg-cyan-300 text-night-950 font-display text-sm font-extrabold transition-all active:scale-[0.98] shadow-cyan-glow"
-          >
-            Actualizar en carta
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div
-    id="toast"
-    role="status"
-    aria-live="polite"
-    class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-xl bg-night-800/95 border border-brand-cyan/55 text-xs font-semibold text-cyan-100 shadow-2xl opacity-0 pointer-events-none translate-y-2 transition-all duration-200 text-center"
-  ></div>
 
   <script defer src="app.js"></script>
 </body>

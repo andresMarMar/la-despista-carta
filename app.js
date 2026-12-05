@@ -216,56 +216,6 @@
       ],
     },
     {
-      id: 'gofres',
-      name: 'Gofres',
-      shortName: 'Gofres',
-      subtitle: 'Recién hechos · Elige sabor y toppings a tu gusto',
-      sectionBadge: { label: 'Desde 3,50 €', tone: 'amber' },
-      accent: 'amber',
-      items: [
-        {
-          id: 'gofre-base',
-          name: 'Gofre con 1 sabor a elegir',
-          description: 'Incluye un sirope o crema a elegir:',
-          pills: [
-            'Nutella',
-            'Chocolate',
-            'Chocolate blanco',
-            'Leche condensada',
-            'Caramelo',
-            'Miel',
-          ],
-          price: 3.5,
-          featured: true,
-          keywords: ['dulce', 'merienda', 'postre'],
-          tags: ['sin-alcohol'],
-        },
-        {
-          id: 'gofre-extra-sabor',
-          name: 'Cada sabor adicional',
-          description: 'Nutella, chocolate, chocolate blanco, leche condensada, caramelo o miel',
-          price: 0.5,
-          pricePrefix: '+',
-          tags: ['sin-alcohol'],
-        },
-        {
-          id: 'gofre-topping',
-          name: 'Topping a elegir',
-          description: 'Añade un extra crujiente a tu gofre:',
-          pills: [
-            'KitKat',
-            'Oreo',
-            'Lacasitos',
-            'Crocanti de almendra',
-            'Kinder Bueno',
-          ],
-          price: 0.5,
-          pricePrefix: '+',
-          tags: ['sin-alcohol'],
-        },
-      ],
-    },
-    {
       id: 'refrescos',
       name: 'Refrescos',
       shortName: 'Refrescos',
@@ -649,20 +599,35 @@
     query: '',
     filter: 'all', // 'all' | 'sin-alcohol' | 'sin-gluten' | 'packs-botellas'
     activeCategoryId: FALLBACK_MENU_CATEGORIES[0].id,
-    demoMode: false,
-    // In-memory price overrides: itemId -> { price?: number, priceText?: string, wholeEuroDefault?: boolean }
-    priceOverrides: new Map(),
-    lastEditedItemId: null,
     scrollLockUntil: 0,
   };
+
+  // Exclude removed dessert categories/items (case- and accent-insensitive) even if present in remote CSV
+  const EXCLUDED_MENU_PATTERN = /\b(?:gofres?|crepes?)\b/;
+
+  function isExcludedText(text) {
+    return EXCLUDED_MENU_PATTERN.test(normalizeText(text));
+  }
+
+  function sanitizeCategories(categories) {
+    if (!Array.isArray(categories)) return [];
+    return categories
+      .filter((cat) => !isExcludedText(`${cat.id || ''} ${cat.name || ''}`))
+      .map((cat) => ({
+        ...cat,
+        items: (cat.items || []).filter(
+          (item) => !isExcludedText(`${item.id || ''} ${item.name || ''} ${item.description || ''}`)
+        ),
+      }))
+      .filter((cat) => cat.items.length > 0);
+  }
 
   function rebuildCatalogIndex(categories) {
     itemLookup.clear();
     categoryByItemId.clear();
 
-    const safeCategories = Array.isArray(categories) && categories.length > 0
-      ? categories
-      : FALLBACK_MENU_CATEGORIES;
+    const cleaned = sanitizeCategories(categories);
+    const safeCategories = cleaned.length > 0 ? cleaned : sanitizeCategories(FALLBACK_MENU_CATEGORIES);
 
     state.categories = safeCategories;
     safeCategories.forEach((cat) => {
@@ -672,7 +637,7 @@
       });
     });
 
-    if (!safeCategories.some((c) => c.id === state.activeCategoryId)) {
+    if (safeCategories.length > 0 && !safeCategories.some((c) => c.id === state.activeCategoryId)) {
       state.activeCategoryId = safeCategories[0].id;
     }
   }
@@ -942,6 +907,10 @@
 
       const rawCatName = String(row.categoria_nombre || '').trim();
       const rawCatId = String(row.categoria_id || '').trim();
+      const description = String(row.item_descripcion || '').trim();
+
+      if (isExcludedText(`${rawCatId} ${rawCatName} ${itemName} ${description}`)) return;
+
       const catId = slugify(rawCatId || rawCatName || 'carta');
       const catName = rawCatName || rawCatId || 'Carta';
       const catIcon = String(row.categoria_icono || '').trim();
@@ -966,7 +935,6 @@
 
       const priceInfo = parseSheetPrice(row.item_precio);
       const tagInfo = parseSheetTags(row.item_etiquetas, catId);
-      const description = String(row.item_descripcion || '').trim();
 
       const item = {
         id: `gs-${catId}-${index + 1}-${slugify(itemName).slice(0, 24)}`,
@@ -1074,7 +1042,6 @@
       }
 
       state.dataSource = 'google-sheets';
-      state.priceOverrides.clear();
       rebuildCatalogIndex(remoteCategories);
     } catch (error) {
       console.warn('[La Despistá] Fallo al sincronizar Google Sheets, usando carta local de respaldo:', error);
@@ -1124,7 +1091,7 @@
           etiquetas.push(item.badge.label);
         }
 
-        const priceStr = formatItemPrice(item, true).replace(/\s*€$/, '');
+        const priceStr = formatItemPrice(item).replace(/\s*€$/, '');
 
         lines.push(
           [
@@ -1247,76 +1214,12 @@
     return `${num.toFixed(2).replace('.', ',')} €`;
   }
 
-  function getEffectivePriceObj(item) {
-    if (state.priceOverrides.has(item.id)) {
-      return state.priceOverrides.get(item.id);
-    }
-    return {
-      price: item.price,
-      priceText: item.priceText,
-      wholeEuroDefault: Boolean(item.wholeEuroDefault),
-    };
-  }
-
-  function formatItemPrice(item, useOriginal) {
-    const p = useOriginal
-      ? { price: item.price, priceText: item.priceText, wholeEuroDefault: Boolean(item.wholeEuroDefault) }
-      : getEffectivePriceObj(item);
-
-    if (typeof p.priceText === 'string' && p.priceText.trim() !== '') {
-      return p.priceText.trim();
+  function formatItemPrice(item) {
+    if (typeof item.priceText === 'string' && item.priceText.trim() !== '') {
+      return item.priceText.trim();
     }
     const prefix = item.pricePrefix || '';
-    return `${prefix}${formatEuroNumber(p.price, p.wholeEuroDefault)}`;
-  }
-
-  function getEditableInputValue(item) {
-    const p = getEffectivePriceObj(item);
-    if (typeof p.priceText === 'string' && p.priceText.trim() !== '') {
-      return p.priceText.trim();
-    }
-    if (p.wholeEuroDefault && Number.isInteger(p.price)) {
-      return String(p.price);
-    }
-    return p.price.toFixed(2).replace('.', ',');
-  }
-
-  function parsePriceInput(raw) {
-    const trimmed = String(raw || '').trim();
-    if (!trimmed) {
-      return { valid: false, error: 'Introduce un precio numérico o un texto (ej. 3,50 o Preguntar).' };
-    }
-
-    // Strip optional €, spaces, leading +
-    const numericCandidate = trimmed.replace(/\s*€\s*$/u, '').replace(/^\+/, '').replace(',', '.');
-    if (/^-?\d+(\.\d+)?$/.test(numericCandidate)) {
-      const value = Number(numericCandidate);
-      if (!Number.isFinite(value) || value < 0) {
-        return { valid: false, error: 'El precio no puede ser negativo.' };
-      }
-      if (value > 9999) {
-        return { valid: false, error: 'Introduce un importe realista (máximo 9.999 €).' };
-      }
-      const rounded = Math.round(value * 100) / 100;
-      const hadDecimals = /[.,]/.test(trimmed);
-      return {
-        valid: true,
-        override: {
-          price: rounded,
-          wholeEuroDefault: !hadDecimals && Number.isInteger(rounded) && rounded >= 20,
-        },
-      };
-    }
-
-    // Allow short custom text labels like "Preguntar", "Consultar", "Agotado"
-    if (trimmed.length > 24) {
-      return { valid: false, error: 'El texto personalizado debe tener 24 caracteres como máximo.' };
-    }
-
-    return {
-      valid: true,
-      override: { priceText: trimmed },
-    };
+    return `${prefix}${formatEuroNumber(item.price, Boolean(item.wholeEuroDefault))}`;
   }
 
   /* ========================================================================
@@ -1382,23 +1285,6 @@
     emptyStateHint: document.getElementById('emptyStateHint'),
     emptyResetBtn: document.getElementById('emptyResetBtn'),
     backToTopBtn: document.getElementById('backToTopBtn'),
-    demoModeToggle: document.getElementById('demoModeToggle'),
-    demoToggleLabel: document.getElementById('demoToggleLabel'),
-    demoBanner: document.getElementById('demoBanner'),
-    demoChangesBadge: document.getElementById('demoChangesBadge'),
-    quickPickItemBtn: document.getElementById('quickPickItemBtn'),
-    resetDemoPricesBtn: document.getElementById('resetDemoPricesBtn'),
-    exitDemoBtn: document.getElementById('exitDemoBtn'),
-    priceEditModal: document.getElementById('priceEditModal'),
-    modalBackdrop: document.getElementById('modalBackdrop'),
-    closeModalBtn: document.getElementById('closeModalBtn'),
-    priceEditForm: document.getElementById('priceEditForm'),
-    editProductSelect: document.getElementById('editProductSelect'),
-    editPriceInput: document.getElementById('editPriceInput'),
-    originalPriceHint: document.getElementById('originalPriceHint'),
-    editPriceError: document.getElementById('editPriceError'),
-    restoreSingleBtn: document.getElementById('restoreSingleBtn'),
-    toast: document.getElementById('toast'),
   };
 
   /* ========================================================================
@@ -1446,18 +1332,12 @@
 
   function renderItemCard(item, compactMode) {
     const query = state.query;
-    const isModified = state.priceOverrides.has(item.id);
-    const displayPrice = formatItemPrice(item, false);
-    const isTextPrice = typeof getEffectivePriceObj(item).priceText === 'string';
+    const displayPrice = formatItemPrice(item);
+    const isTextPrice = typeof item.priceText === 'string' && item.priceText.trim() !== '';
 
     const badgeHtml = item.badge
       ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide border ${badgeClasses(item.badge.tone)}">${escapeHtml(item.badge.label)}</span>`
       : '';
-
-    const editedBadgeHtml =
-      isModified && state.demoMode
-        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-brand-cyan/15 text-cyan-200 border border-brand-cyan/40">Editado</span>`
-        : '';
 
     const descHtml = item.description
       ? `<p class="text-xs text-slate-300/90 leading-relaxed mt-1">${highlightMatch(item.description, query)}</p>`
@@ -1474,13 +1354,6 @@
               .join('')}
           </div>`
         : '';
-
-    const pencilIcon = state.demoMode
-      ? `<svg class="w-3.5 h-3.5 text-brand-cyan shrink-0 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-        </svg>`
-      : '';
 
     const priceColorClass = isTextPrice
       ? 'text-brand-cyan text-xs sm:text-sm uppercase tracking-wider'
@@ -1500,21 +1373,15 @@
                 ${highlightMatch(item.name, query)}
               </h3>
               ${badgeHtml}
-              ${editedBadgeHtml}
             </div>
             ${descHtml}
           </div>
 
-          <button
-            type="button"
-            data-edit-item="${item.id}"
-            ${state.demoMode ? '' : 'tabindex="-1"'}
-            aria-label="${state.demoMode ? `Editar precio de ${escapeHtml(item.name)}, actual ${escapeHtml(displayPrice)}` : `Precio ${escapeHtml(displayPrice)}`}"
-            class="price-btn price-pill shrink-0 inline-flex items-center font-display font-bold ${priceColorClass} leading-none pt-0.5 ${state.demoMode ? '' : 'pointer-events-none'}"
+          <span
+            class="price-pill shrink-0 inline-flex items-center font-display font-bold ${priceColorClass} leading-none pt-0.5"
           >
-            <span>${escapeHtml(displayPrice)}</span>
-            ${pencilIcon}
-          </button>
+            ${escapeHtml(displayPrice)}
+          </span>
         </div>
         ${pillsHtml}
       </article>
@@ -1525,15 +1392,13 @@
     if (!cat.sectionBadge) return null;
 
     if (cat.id === 'smoothies-sin-alcohol' || cat.id === 'smoothies-con-alcohol') {
-      const prices = cat.items
-        .map((it) => getEffectivePriceObj(it))
-        .filter((p) => typeof p.price === 'number');
+      const prices = cat.items.filter((it) => typeof it.price === 'number');
       if (prices.length === cat.items.length && prices.length > 0) {
         const unique = new Set(prices.map((p) => p.price));
         if (unique.size === 1) {
           const single = prices[0];
           return {
-            label: `Todos ${formatEuroNumber(single.price, single.wholeEuroDefault)}`,
+            label: `Todos ${formatEuroNumber(single.price, Boolean(single.wholeEuroDefault))}`,
             tone: cat.sectionBadge.tone,
           };
         }
@@ -1547,22 +1412,9 @@
 
     if (cat.id === 'ginebras' && cat.items.length === 1) {
       return {
-        label: formatItemPrice(cat.items[0], false),
+        label: formatItemPrice(cat.items[0]),
         tone: cat.sectionBadge.tone,
       };
-    }
-
-    if (cat.id === 'gofres') {
-      const base = itemLookup.get('gofre-base') || cat.items[0];
-      if (base) {
-        const eff = getEffectivePriceObj(base);
-        if (typeof eff.price === 'number') {
-          return {
-            label: `Desde ${formatEuroNumber(eff.price, eff.wholeEuroDefault)}`,
-            tone: cat.sectionBadge.tone,
-          };
-        }
-      }
     }
 
     return cat.sectionBadge.label ? cat.sectionBadge : null;
@@ -1651,8 +1503,6 @@
         `;
       })
       .join('');
-
-    updateDemoIndicators();
   }
 
   /* ========================================================================
@@ -1720,181 +1570,7 @@
   }
 
   /* ========================================================================
-     8. DEMO MODE & QUICK PRICE EDITOR (IN-MEMORY)
-     ======================================================================== */
-  let toastTimer = null;
-  function showToast(message) {
-    if (toastTimer) clearTimeout(toastTimer);
-    els.toast.textContent = message;
-    els.toast.classList.add('toast-visible');
-    toastTimer = setTimeout(() => {
-      els.toast.classList.remove('toast-visible');
-    }, 3200);
-  }
-
-  function populateModalProductSelect() {
-    els.editProductSelect.innerHTML = state.categories.map((cat) => {
-      const optionsHtml = cat.items
-        .map((item) => {
-          const priceLabel = formatItemPrice(item, false);
-          return `<option value="${item.id}">${escapeHtml(item.name)} (${escapeHtml(priceLabel)})</option>`;
-        })
-        .join('');
-      return `<optgroup label="${escapeHtml(cat.name)}">${optionsHtml}</optgroup>`;
-    }).join('');
-  }
-
-  function syncModalToProduct(itemId) {
-    const item = itemLookup.get(itemId);
-    if (!item) return;
-
-    els.editProductSelect.value = item.id;
-    els.editPriceInput.value = getEditableInputValue(item);
-    els.originalPriceHint.textContent = `Original: ${formatItemPrice(item, true)}`;
-    els.editPriceError.classList.add('hidden');
-    els.editPriceError.textContent = '';
-
-    const isModified = state.priceOverrides.has(item.id);
-    els.restoreSingleBtn.disabled = !isModified;
-    els.restoreSingleBtn.classList.toggle('opacity-40', !isModified);
-  }
-
-  function openPriceModal(itemId) {
-    populateModalProductSelect();
-    const targetId =
-      itemId ||
-      state.lastEditedItemId ||
-      (getFilteredCategories()[0]?.items[0]?.id) ||
-      (state.categories[0]?.items[0]?.id);
-
-    if (!targetId) return;
-    syncModalToProduct(targetId);
-    els.priceEditModal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-
-    // Focus input cleanly for quick edit
-    window.requestAnimationFrame(() => {
-      els.editPriceInput.focus();
-      els.editPriceInput.select();
-    });
-  }
-
-  function closePriceModal() {
-    els.priceEditModal.classList.add('hidden');
-    document.body.style.overflow = '';
-  }
-
-  function updateDemoIndicators() {
-    const count = state.priceOverrides.size;
-    els.demoChangesBadge.textContent = `${count} ${count === 1 ? 'cambio' : 'cambios'}`;
-    els.demoChangesBadge.classList.toggle('hidden', count === 0);
-    els.resetDemoPricesBtn.classList.toggle('hidden', count === 0);
-
-    els.demoModeToggle.setAttribute('aria-pressed', state.demoMode ? 'true' : 'false');
-    if (state.demoMode) {
-      els.demoToggleLabel.textContent = 'Salir de Modo Demo';
-    } else if (count > 0) {
-      els.demoToggleLabel.textContent = `Modo Demo / Editar precio rápido (${count} en memoria)`;
-    } else {
-      els.demoToggleLabel.textContent = 'Modo Demo / Editar precio rápido';
-    }
-  }
-
-  function setDemoMode(enabled) {
-    state.demoMode = Boolean(enabled);
-    document.body.classList.toggle('demo-mode-active', state.demoMode);
-    els.demoBanner.classList.toggle('hidden', !state.demoMode);
-    renderMenu();
-
-    if (state.demoMode) {
-      showToast('Modo Demo activo · Toca cualquier precio o pulsa «Elegir producto»');
-    } else if (state.priceOverrides.size > 0) {
-      showToast('Vista cliente activa con los precios actualizados en memoria');
-    }
-  }
-
-  function flashUpdatedCard(itemId) {
-    const card = els.menuContainer.querySelector(`[data-item-id="${itemId}"]`);
-    if (!card) return;
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const priceBtn = card.querySelector('.price-btn');
-    if (priceBtn) {
-      priceBtn.classList.remove('price-updated-flash');
-      // Trigger reflow so repeat edits re-animate
-      void priceBtn.offsetWidth;
-      priceBtn.classList.add('price-updated-flash');
-    }
-  }
-
-  function applyDelta(delta) {
-    const item = itemLookup.get(els.editProductSelect.value);
-    if (!item) return;
-
-    const currentParsed = parsePriceInput(els.editPriceInput.value);
-    let baseVal = 0;
-
-    if (currentParsed.valid && typeof currentParsed.override.price === 'number') {
-      baseVal = currentParsed.override.price;
-    } else if (typeof item.price === 'number') {
-      baseVal = item.price;
-    }
-
-    const nextVal = Math.max(0, Math.round((baseVal + delta) * 100) / 100);
-    els.editPriceInput.value = nextVal.toFixed(2).replace('.', ',');
-    els.editPriceError.classList.add('hidden');
-  }
-
-  function saveModalPrice(event) {
-    event.preventDefault();
-    const itemId = els.editProductSelect.value;
-    const item = itemLookup.get(itemId);
-    if (!item) return;
-
-    const parsed = parsePriceInput(els.editPriceInput.value);
-    if (!parsed.valid) {
-      els.editPriceError.textContent = parsed.error;
-      els.editPriceError.classList.remove('hidden');
-      els.editPriceInput.focus();
-      return;
-    }
-
-    // Check if value equals original -> remove override cleanly
-    const origFormatted = formatItemPrice(item, true);
-    state.priceOverrides.set(item.id, parsed.override);
-    const newFormatted = formatItemPrice(item, false);
-
-    if (newFormatted === origFormatted) {
-      state.priceOverrides.delete(item.id);
-    }
-
-    state.lastEditedItemId = item.id;
-    closePriceModal();
-    renderMenu();
-    flashUpdatedCard(item.id);
-    showToast(`«${item.name}» actualizado a ${newFormatted} · Sin reimprimir QRs`);
-  }
-
-  function restoreSinglePrice() {
-    const itemId = els.editProductSelect.value;
-    const item = itemLookup.get(itemId);
-    if (!item) return;
-
-    state.priceOverrides.delete(item.id);
-    closePriceModal();
-    renderMenu();
-    flashUpdatedCard(item.id);
-    showToast(`«${item.name}» restaurado a ${formatItemPrice(item, true)}`);
-  }
-
-  function resetAllDemoPrices() {
-    if (state.priceOverrides.size === 0) return;
-    state.priceOverrides.clear();
-    renderMenu();
-    showToast('Todos los precios han vuelto a su valor original');
-  }
-
-  /* ========================================================================
-     9. EVENT BINDINGS & INITIALIZATION
+     8. EVENT BINDINGS & INITIALIZATION
      ======================================================================== */
   function resetFilters() {
     state.query = '';
@@ -1969,60 +1645,6 @@
     // Back to top
     els.backToTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    // Click on any price button or card while Demo Mode is active
-    els.menuContainer.addEventListener('click', (e) => {
-      if (!state.demoMode) return;
-      const priceBtn = e.target.closest('[data-edit-item]');
-      if (priceBtn) {
-        openPriceModal(priceBtn.dataset.editItem);
-        return;
-      }
-      const card = e.target.closest('[data-item-id]');
-      if (card) {
-        openPriceModal(card.dataset.itemId);
-      }
-    });
-
-    // Demo Mode Controls
-    els.demoModeToggle.addEventListener('click', () => {
-      setDemoMode(!state.demoMode);
-    });
-
-    els.exitDemoBtn.addEventListener('click', () => {
-      setDemoMode(false);
-    });
-
-    els.quickPickItemBtn.addEventListener('click', () => {
-      openPriceModal(null);
-    });
-
-    els.resetDemoPricesBtn.addEventListener('click', resetAllDemoPrices);
-
-    // Modal Controls
-    els.closeModalBtn.addEventListener('click', closePriceModal);
-    els.modalBackdrop.addEventListener('click', closePriceModal);
-
-    els.editProductSelect.addEventListener('change', (e) => {
-      syncModalToProduct(e.target.value);
-    });
-
-    els.priceEditForm.addEventListener('submit', saveModalPrice);
-    els.restoreSingleBtn.addEventListener('click', restoreSinglePrice);
-
-    document.querySelectorAll('.delta-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const delta = parseFloat(btn.dataset.delta);
-        if (Number.isFinite(delta)) applyDelta(delta);
-      });
-    });
-
-    // Keyboard shortcuts (Escape closes modal)
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !els.priceEditModal.classList.contains('hidden')) {
-        closePriceModal();
-      }
     });
 
     // Scroll & resize listeners
