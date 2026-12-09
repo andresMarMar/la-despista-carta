@@ -29,49 +29,71 @@
       id: 'cervezas',
       name: 'Cervezas',
       shortName: 'Cervezas',
-      subtitle: 'Bien frías · Alhambra y selección en botella',
+      icon: '🍺',
+      subtitle: 'Bien frías · Alhambra de barril y tercios seleccionados',
       accent: 'amber',
       items: [
         {
           id: 'cerv-cana',
           name: 'Caña Alhambra',
+          description: 'Cerveza de barril bien fría',
           price: 3.0,
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'cerv-jarra',
           name: 'Jarra Alhambra',
+          description: 'Jarra grande de barril bien fría',
           price: 3.5,
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'cerv-tercio',
           name: '1/3 Alhambra',
+          description: 'Botellín de tercio (33 cl)',
           price: 3.0,
           keywords: ['tercio', 'botellin', 'botella'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'cerv-tinto',
           name: 'Tinto de verano',
+          description: 'Con limón o casera y mucho hielo',
           price: 3.0,
-          tags: ['sin-gluten'],
+          tags: ['con-alcohol', 'sin-gluten'],
         },
         {
-          id: 'cerv-especiales',
-          name: '1925 / Alhambra Roja / Coronita',
+          id: 'cerv-1925',
+          name: 'Alhambra Reserva 1925',
+          description: 'Tercio especial de cuerpo intenso y equilibrado',
           price: 3.5,
-          keywords: ['reserva', 'milnoh', 'corona'],
-          tags: [],
+          keywords: ['1925', 'reserva', 'milnoh', 'alhambra'],
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'cerv-roja',
+          name: 'Alhambra Roja',
+          description: 'Tercio tostado estilo Bock con notas maltosas',
+          price: 3.5,
+          keywords: ['tostada', 'roja', 'alhambra'],
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'cerv-coronita',
+          name: 'Coronita',
+          description: 'Cerveza rubia mexicana, suave y refrescante',
+          price: 3.5,
+          keywords: ['corona', 'mexicana'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'cerv-singluten',
-          name: 'Sin Gluten',
-          description: 'Cerveza apta para celíacos',
+          name: 'Cerveza Sin Gluten',
+          description: 'Cerveza en botellín apta para celíacos (33 cl)',
           price: 3.5,
           badge: { label: 'Sin Gluten', tone: 'emerald' },
           keywords: ['celiacos', 'celiaco', 'gluten free'],
-          tags: ['sin-gluten'],
+          tags: ['con-alcohol', 'sin-gluten'],
         },
       ],
     },
@@ -79,6 +101,7 @@
       id: 'smoothies-sin-alcohol',
       name: 'Smoothies (Sin Alcohol)',
       shortName: 'Smoothies 0,0%',
+      icon: '🥭',
       subtitle: 'Fruta natural batida al momento · 0,0% alcohol',
       sectionBadge: { label: 'Todos 7,50 €', tone: 'blue' },
       accent: 'blue',
@@ -88,7 +111,7 @@
           name: 'Piña Colada',
           description: 'Piña y coco',
           price: 7.5,
-          badge: { label: '0,0%', tone: 'blue' },
+          badge: { label: '0,0%', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
@@ -96,7 +119,7 @@
           name: 'Tropical Heaven',
           description: 'Mango, melón, piña y kiwi',
           price: 7.5,
-          badge: { label: '0,0%', tone: 'blue' },
+          badge: { label: '0,0%', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
@@ -104,7 +127,7 @@
           name: 'Caribbean Passion',
           description: 'Piña, mango y papaya',
           price: 7.5,
-          badge: { label: '0,0%', tone: 'blue' },
+          badge: { label: '0,0%', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
@@ -112,7 +135,7 @@
           name: 'Colada Jungle',
           description: 'Plátano, piña y coco',
           price: 7.5,
-          badge: { label: '0,0%', tone: 'blue' },
+          badge: { label: '0,0%', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
@@ -120,7 +143,7 @@
           name: 'Vitality',
           description: 'Plátano y fresas',
           price: 7.5,
-          badge: { label: '0,0%', tone: 'blue' },
+          badge: { label: '0,0%', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
@@ -128,7 +151,7 @@
           name: 'Blackberry Bliss',
           description: 'Fresas, moras y frambuesas',
           price: 7.5,
-          badge: { label: '0,0%', tone: 'blue' },
+          badge: { label: '0,0%', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
       ],
@@ -137,36 +160,82 @@
       id: 'smoothies-con-alcohol',
       name: 'Smoothies (Con Alcohol)',
       shortName: 'Smoothies +18',
-      subtitle: 'Cócteles frozen refrescantes para la noche',
+      icon: '🍹',
+      subtitle: 'Cócteles frozen refrescantes para el tardeo y la noche',
       sectionBadge: { label: 'Todos 7,50 €', tone: 'amber' },
       accent: 'amber',
       compactGrid: true,
       items: [
-        { id: 'sma-tequila-sunrise', name: 'Tequila Sunrise', price: 7.5, tags: [] },
-        { id: 'sma-summer-night', name: 'Summer Night', price: 7.5, tags: [] },
-        { id: 'sma-tropical-crazy', name: 'Tropical Crazy', price: 7.5, tags: [] },
-        { id: 'sma-solero-cocktail', name: 'Solero Cocktail', price: 7.5, tags: [] },
-        { id: 'sma-banana-splash', name: 'Banana Splash', price: 7.5, tags: [] },
-        { id: 'sma-exotico', name: 'Exótico', price: 7.5, tags: [] },
-        { id: 'sma-blue-summer', name: 'Blue Summer', price: 7.5, tags: [] },
+        {
+          id: 'sma-tequila-sunrise',
+          name: 'Tequila Sunrise',
+          description: 'Cóctel frozen con tequila y notas cítricas',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'sma-summer-night',
+          name: 'Summer Night',
+          description: 'Cóctel frozen frutal de la casa',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'sma-tropical-crazy',
+          name: 'Tropical Crazy',
+          description: 'Combinado frozen tropical con alcohol',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'sma-solero-cocktail',
+          name: 'Solero Cocktail',
+          description: 'Cóctel frozen dulce de inspiración tropical',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'sma-banana-splash',
+          name: 'Banana Splash',
+          description: 'Cóctel frozen de plátano con licor',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'sma-exotico',
+          name: 'Exótico',
+          description: 'Mezcla frozen refrescante de frutas exóticas',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'sma-blue-summer',
+          name: 'Blue Summer',
+          description: 'Cóctel frozen cítrico de tono azul',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
       ],
     },
     {
       id: 'cafes',
       name: 'Cafés',
       shortName: 'Cafés',
+      icon: '☕',
       subtitle: 'Cafetería clásica, infusiones y combinados',
       accent: 'amber',
       items: [
         {
           id: 'cafe-clasico',
           name: 'Café solo / cortado / con leche',
+          description: 'Espresso recién molido preparado a tu gusto',
           price: 1.5,
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
           id: 'cafe-infusiones',
           name: 'Infusiones',
+          description: 'Té, manzanilla, poleo menta, tila y más',
           price: 1.6,
           keywords: ['te', 'manzanilla', 'poleo', 'tila'],
           tags: ['sin-alcohol', 'sin-gluten'],
@@ -174,6 +243,7 @@
         {
           id: 'cafe-capuccino',
           name: 'Capuccino',
+          description: 'Espresso con leche vaporizada y espuma cremosa',
           price: 2.0,
           keywords: ['cappuccino'],
           tags: ['sin-alcohol', 'sin-gluten'],
@@ -181,35 +251,39 @@
         {
           id: 'cafe-bombon',
           name: 'Café bombón',
+          description: 'Espresso con base dulce de leche condensada',
           price: 2.0,
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
           id: 'cafe-colacao',
           name: 'Cola-Cao',
+          description: 'Cacao soluble con leche fría o caliente',
           price: 2.0,
           keywords: ['cacao', 'chocolate'],
           tags: ['sin-alcohol'],
         },
         {
           id: 'cafe-carajillo',
-          name: 'Carajillo Baileys / coñac / whisky',
+          name: 'Carajillo',
+          description: 'Espresso con Baileys, coñac o whisky a elegir',
           price: 2.5,
           badge: { label: 'Con alcohol', tone: 'amber' },
-          keywords: ['cognac', 'brandy'],
-          tags: [],
+          keywords: ['baileys', 'conac', 'cognac', 'brandy', 'whisky'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'cafe-trifasico',
           name: 'Café trifásico',
-          description: 'Leche condensada y Baileys',
+          description: 'Espresso, leche condensada y Baileys',
           price: 2.5,
           badge: { label: 'Con alcohol', tone: 'amber' },
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'cafe-dos-leches',
           name: 'Dos leches',
+          description: 'Café con leche natural y leche condensada',
           price: 2.0,
           tags: ['sin-alcohol', 'sin-gluten'],
         },
@@ -219,39 +293,102 @@
       id: 'refrescos',
       name: 'Refrescos',
       shortName: 'Refrescos',
-      subtitle: 'Refrescos, zumos, energéticas y agua',
+      icon: '🥤',
+      subtitle: 'Refrescos, zumos, bebidas energéticas y agua',
       accent: 'blue',
       items: [
         {
           id: 'ref-zumos',
           name: 'Zumos',
+          description: 'Piña, melocotón, naranja y sabores disponibles',
           price: 2.7,
-          tags: ['sin-alcohol', 'sin-gluten'],
-        },
-        {
-          id: 'ref-nestea-aquarius',
-          name: 'Nestea y Aquarius',
-          price: 3.0,
-          tags: ['sin-alcohol', 'sin-gluten'],
-        },
-        {
-          id: 'ref-cocacola-fanta',
-          name: 'Coca-Cola / Fanta limón / Naranja, etc.',
-          price: 3.0,
-          keywords: ['coca cola', 'sprite', 'seven up', 'tonica', 'casera'],
-          tags: ['sin-alcohol', 'sin-gluten'],
-        },
-        {
-          id: 'ref-energy',
-          name: 'Burn / Monster Energy / Zero Ultra / Mango loco',
-          price: 3.5,
-          keywords: ['energetica', 'energy'],
           tags: ['sin-alcohol', 'sin-gluten'],
         },
         {
           id: 'ref-agua-gas',
           name: 'Agua con gas',
+          description: 'Botellín servido bien frío',
           price: 2.8,
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-cocacola',
+          name: 'Coca-Cola',
+          description: 'Original, Zero o Zero Zero',
+          price: 3.0,
+          keywords: ['coca cola', 'cola'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-fanta-limon',
+          name: 'Fanta Limón',
+          description: 'Refresco de limón con gas',
+          price: 3.0,
+          keywords: ['fanta', 'limon'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-fanta-naranja',
+          name: 'Fanta Naranja',
+          description: 'Refresco de naranja con gas',
+          price: 3.0,
+          keywords: ['fanta', 'naranja'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-nestea',
+          name: 'Nestea',
+          description: 'Té frío refrescante',
+          price: 3.0,
+          keywords: ['te frio'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-aquarius',
+          name: 'Aquarius',
+          description: 'Bebida isotónica (limón o naranja)',
+          price: 3.0,
+          keywords: ['isotonica'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-otros',
+          name: 'Otros refrescos',
+          description: 'Sprite, 7Up, tónica, Casera y más',
+          price: 3.0,
+          keywords: ['sprite', 'seven up', '7up', 'tonica', 'casera'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-burn',
+          name: 'Burn',
+          description: 'Bebida energética clásica',
+          price: 3.5,
+          keywords: ['energetica', 'energy'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-monster-original',
+          name: 'Monster Energy',
+          description: 'Bebida energética original',
+          price: 3.5,
+          keywords: ['energetica', 'energy', 'monster'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-monster-zero',
+          name: 'Monster Zero Ultra',
+          description: 'Energética sin azúcar de sabor cítrico',
+          price: 3.5,
+          keywords: ['energetica', 'energy', 'monster', 'zero'],
+          tags: ['sin-alcohol', 'sin-gluten'],
+        },
+        {
+          id: 'ref-monster-mango',
+          name: 'Monster Mango Loco',
+          description: 'Energética con sabor tropical a mango',
+          price: 3.5,
+          keywords: ['energetica', 'energy', 'monster', 'mango'],
           tags: ['sin-alcohol', 'sin-gluten'],
         },
       ],
@@ -260,25 +397,74 @@
       id: 'mojitos',
       name: 'Mojitos',
       shortName: 'Mojitos',
+      icon: '🌿',
       subtitle: 'Preparados al momento con hierbabuena y lima fresca',
       accent: 'amber',
       items: [
         {
           id: 'moj-sin-alcohol',
-          name: 'Sin alcohol',
-          description: 'Todo el frescor del mojito en versión 0,0%',
+          name: 'Mojito Sin Alcohol',
+          description: 'Hierbabuena, lima fresca y azúcar moreno · 0,0%',
           price: 5.5,
-          badge: { label: '0,0% Sin Alcohol', tone: 'blue' },
+          badge: { label: '0,0% Sin Alcohol', tone: 'cyan' },
           tags: ['sin-alcohol', 'sin-gluten'],
         },
-        { id: 'moj-clasico', name: 'Clásico', price: 6.0, tags: [] },
-        { id: 'moj-mango', name: 'Mango', price: 6.0, tags: [] },
-        { id: 'moj-fresa', name: 'Fresa', price: 6.0, tags: [] },
-        { id: 'moj-pina', name: 'Piña', price: 6.0, tags: [] },
-        { id: 'moj-frutas-bosque', name: 'Frutas del bosque', price: 6.0, tags: [] },
-        { id: 'moj-melon', name: 'Melón', price: 6.0, tags: [] },
-        { id: 'moj-maracuya', name: 'Maracuyá', price: 6.0, tags: [] },
-        { id: 'moj-vodka-negro', name: 'Vodka negro', price: 6.0, tags: [] },
+        {
+          id: 'moj-clasico',
+          name: 'Clásico',
+          description: 'Ron blanco, hierbabuena, lima y azúcar moreno',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-mango',
+          name: 'Mango',
+          description: 'Mojito refrescante con toque tropical de mango',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-fresa',
+          name: 'Fresa',
+          description: 'Mojito dulce y fresco con sabor a fresa',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-pina',
+          name: 'Piña',
+          description: 'Mojito suave con notas dulces de piña',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-frutas-bosque',
+          name: 'Frutas del bosque',
+          description: 'Mojito aromático con mezcla de frutos rojos',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-melon',
+          name: 'Melón',
+          description: 'Mojito ligero y refrescante de melón',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-maracuya',
+          name: 'Maracuyá',
+          description: 'Mojito cítrico de fruta de la pasión',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'moj-vodka-negro',
+          name: 'Vodka negro',
+          description: 'Versión intensa con vodka negro, lima y hierbabuena',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
         {
           id: 'moj-rose',
           name: 'Mojito Rosé',
@@ -286,7 +472,7 @@
           price: 6.0,
           featured: true,
           badge: { label: 'Especialidad', tone: 'amber' },
-          tags: [],
+          tags: ['con-alcohol'],
         },
       ],
     },
@@ -294,6 +480,7 @@
       id: 'ginebras',
       name: 'Ginebras',
       shortName: 'Ginebras',
+      icon: '🍸',
       subtitle: 'Selección clásica en copa con tu mixer favorito',
       sectionBadge: { label: '6,00 €', tone: 'amber' },
       accent: 'amber',
@@ -314,7 +501,7 @@
           ],
           price: 6.0,
           keywords: ['gin', 'gintonic', 'gin tonic', 'copa'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
       ],
     },
@@ -322,64 +509,65 @@
       id: 'ginebras-premium',
       name: 'Ginebras Premium',
       shortName: 'Gin Premium',
+      icon: '✨',
       subtitle: 'Destilados selectos con perfil botánico',
       accent: 'amber',
       items: [
         {
           id: 'ginp-bombay',
           name: 'Bombay Sapphire',
-          description: 'Seca-cítrica',
+          description: 'Seca-cítrica · Copa combinada',
           price: 7.0,
           keywords: ['gin', 'premium'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'ginp-bulldog',
           name: 'Bulldog',
-          description: 'Seca',
+          description: 'Seca y suave con botánicos exóticos',
           price: 7.0,
           keywords: ['gin', 'premium'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'ginp-nordes',
           name: 'Nordés',
-          description: 'Floral',
+          description: 'Floral y aromática de inspiración atlántica',
           price: 7.5,
           keywords: ['gin', 'premium'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
         {
           id: 'ginp-gvine',
-          name: 'Gvine',
-          description: 'Afrutada',
+          name: "G'Vine",
+          description: 'Afrutada, elaborada a partir de uva',
           price: 8.0,
-          keywords: ["g'vine", 'g vine', 'gin', 'premium'],
-          tags: [],
+          keywords: ['gvine', 'g vine', 'gin', 'premium'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'ginp-martin-millers',
-          name: 'Martin Millers',
-          description: 'Seca',
+          name: "Martin Miller's",
+          description: 'Seca, limpia y equilibrada',
           price: 8.0,
-          keywords: ["martin miller's", 'gin', 'premium'],
-          tags: [],
+          keywords: ['martin millers', 'gin', 'premium'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'ginp-hendricks',
-          name: 'Hendricks',
-          description: 'Pepino-floral',
+          name: "Hendrick's",
+          description: 'Pepino-floral con infusión de pétalos de rosa',
           price: 8.5,
-          keywords: ["hendrick's", 'gin', 'premium'],
-          tags: [],
+          keywords: ['hendricks', 'gin', 'premium'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'ginp-brockmans',
           name: 'Brockmans',
-          description: 'Afrutada',
+          description: 'Intensamente afrutada con notas de frutos rojos',
           price: 9.0,
           keywords: ['gin', 'premium'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
       ],
     },
@@ -387,6 +575,7 @@
       id: 'ron',
       name: 'Ron',
       shortName: 'Ron',
+      icon: '🥃',
       subtitle: 'Clásicos caribeños y añejos reserva',
       accent: 'amber',
       items: [
@@ -403,18 +592,52 @@
             'etc.',
           ],
           price: 6.0,
-          tags: [],
+          tags: ['con-alcohol'],
         },
-        { id: 'ron-brugal-ev', name: 'Brugal Extra Viejo', price: 7.0, tags: [] },
-        { id: 'ron-cacique500-havana7', name: 'Cacique 500 / Havana 7', price: 7.0, tags: [] },
-        { id: 'ron-matusalem10', name: 'Matusalem 10', price: 8.0, tags: [] },
-        { id: 'ron-barcelo-imperial', name: 'Barceló Imperial', price: 10.0, tags: [] },
+        {
+          id: 'ron-brugal-ev',
+          name: 'Brugal Extra Viejo',
+          description: 'Añejo dominicano suave con notas de madera',
+          price: 7.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'ron-cacique-500',
+          name: 'Cacique 500',
+          description: 'Añejo reserva venezolano con notas de vainilla',
+          price: 7.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'ron-havana-7',
+          name: 'Havana Club 7',
+          description: 'Añejo cubano de 7 años, equilibrado y aromático',
+          price: 7.0,
+          keywords: ['havana 7', 'havana'],
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'ron-matusalem10',
+          name: 'Matusalem 10',
+          description: 'Solera de 10 años, suave y acaramelado',
+          price: 8.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'ron-barcelo-imperial',
+          name: 'Barceló Imperial',
+          description: 'Ron premium dominicano de guarda prolongada',
+          price: 10.0,
+          tags: ['con-alcohol'],
+        },
         {
           id: 'ron-zacapa',
           name: 'Ron Zacapa',
+          description: 'Añejo de altura guatemalteco, intenso y sedoso',
           price: 12.0,
+          featured: true,
           badge: { label: 'Reserva', tone: 'amber' },
-          tags: [],
+          tags: ['con-alcohol'],
         },
       ],
     },
@@ -422,7 +645,8 @@
       id: 'whisky',
       name: 'Whisky',
       shortName: 'Whisky',
-      subtitle: 'Blended, bourbon y single malt',
+      icon: '🥃',
+      subtitle: 'Blended, Tennessee whiskey y single malt',
       accent: 'amber',
       items: [
         {
@@ -440,16 +664,32 @@
           ],
           price: 6.0,
           keywords: ['whiskey', 'jb', 'ballantines'],
-          tags: [],
+          tags: ['con-alcohol'],
         },
-        { id: 'whi-jack-daniels', name: 'Jack Daniels', price: 7.0, keywords: ["jack daniel's", 'bourbon'], tags: [] },
-        { id: 'whi-black-label', name: 'Johnnie Black Label', price: 8.0, keywords: ['johnnie walker'], tags: [] },
+        {
+          id: 'whi-jack-daniels',
+          name: "Jack Daniel's",
+          description: 'Tennessee Whiskey suave con notas de roble y caramelo',
+          price: 7.5,
+          keywords: ['jack daniels', 'bourbon', 'whiskey'],
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'whi-black-label',
+          name: 'Johnnie Walker Black Label',
+          description: 'Blended Scotch de 12 años con ligero toque ahumado',
+          price: 8.0,
+          keywords: ['johnnie black label', 'black label'],
+          tags: ['con-alcohol'],
+        },
         {
           id: 'whi-macallan',
           name: 'Macallan 12 años',
+          description: 'Single Malt escocés elegante y equilibrado',
           price: 12.0,
+          featured: true,
           badge: { label: 'Single Malt', tone: 'amber' },
-          tags: [],
+          tags: ['con-alcohol'],
         },
       ],
     },
@@ -457,48 +697,88 @@
       id: 'vodka',
       name: 'Vodka',
       shortName: 'Vodka',
+      icon: '🧊',
       subtitle: 'Estándar y ultra-premium',
       accent: 'blue',
       items: [
-        { id: 'vod-absolut-smirnoff', name: 'Absolut / Smirnoff', price: 6.0, tags: [] },
-        { id: 'vod-ciroc', name: 'Ciroc', price: 7.5, tags: [] },
-        { id: 'vod-belvedere', name: 'Belvedere', price: 8.5, tags: [] },
-        { id: 'vod-grey-goose', name: 'Grey Goose', price: 8.5, tags: [] },
+        {
+          id: 'vod-absolut',
+          name: 'Absolut',
+          description: 'Vodka sueco clásico en copa con refresco',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'vod-smirnoff',
+          name: 'Smirnoff',
+          description: 'Vodka clásico en copa con refresco',
+          price: 6.0,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'vod-ciroc',
+          name: 'Ciroc',
+          description: 'Vodka ultra-premium destilado de uva',
+          price: 7.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'vod-belvedere',
+          name: 'Belvedere',
+          description: 'Vodka polaco de centeno ultra-premium',
+          price: 8.5,
+          tags: ['con-alcohol'],
+        },
+        {
+          id: 'vod-grey-goose',
+          name: 'Grey Goose',
+          description: 'Vodka francés de trigo, limpio y sedoso',
+          price: 8.5,
+          tags: ['con-alcohol'],
+        },
       ],
     },
     {
       id: 'licores',
       name: 'Licores',
       shortName: 'Licores',
+      icon: '🥂',
       subtitle: 'Chupitos y copas de sobremesa',
       accent: 'amber',
       items: [
         {
           id: 'lic-chupito-2',
-          name: 'Chupito tequila de fresa / vodca caramelo / ron miel',
+          name: 'Chupitos dulces',
+          description: 'A elegir en barra:',
+          pills: ['Tequila de fresa', 'Vodka caramelo', 'Ron miel'],
           price: 2.0,
-          keywords: ['vodka caramelo', 'shots'],
-          tags: [],
+          keywords: ['chupito', 'vodca caramelo', 'shots'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'lic-chupito-250',
-          name: 'Chupito Jagger / Jose Cuervo / anís',
+          name: 'Chupitos especiales',
+          description: 'A elegir en barra:',
+          pills: ['Jägermeister', 'Jose Cuervo', 'Anís'],
           price: 2.5,
-          keywords: ['jagermeister', 'jaggermeister', 'tequila', 'anis'],
-          tags: [],
+          keywords: ['chupito', 'jagger', 'jagermeister', 'jaggermeister', 'tequila', 'anis', 'shots'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'lic-copa-5',
-          name: 'Copa Pacharán / ron miel / Baileys / Martini / Jagger',
+          name: 'Copa de licor',
+          description: 'Copa sola o con hielo a elegir:',
+          pills: ['Pacharán', 'Ron miel', 'Baileys', 'Martini', 'Jägermeister'],
           price: 5.0,
-          keywords: ['jagermeister'],
-          tags: [],
+          keywords: ['jagger', 'jagermeister'],
+          tags: ['con-alcohol'],
         },
         {
           id: 'lic-baines',
           name: 'Pacharán Baines',
+          description: 'Pacharán navarro de selección especial',
           price: 6.5,
-          tags: [],
+          tags: ['con-alcohol'],
         },
       ],
     },
@@ -506,6 +786,7 @@
       id: 'botellas',
       name: 'Botellas',
       shortName: 'Botellas',
+      icon: '🍾',
       subtitle: 'Packs para mesa, terraza y celebraciones',
       sectionBadge: { label: 'Packs VIP', tone: 'amber' },
       accent: 'amber',
@@ -514,30 +795,29 @@
           id: 'bot-pack-60',
           name: 'Pack Botella + Shisha + Champán',
           description: 'Con una botella a elegir entre:',
-          pills: ['Brugal', 'Larios', 'Larios 12', 'Larios Rosé', 'Dic 8'],
-          price: 60,
-          wholeEuroDefault: true,
+          pills: ['Brugal', 'Larios', 'Larios 12', 'Larios Rosé', 'Dyc 8'],
+          price: 60.0,
           featured: true,
           badge: { label: 'Pack Estrella', tone: 'amber' },
-          keywords: ['cachimba', 'cava', 'mesa', 'vip', 'dyc', 'dic'],
-          tags: ['packs-botellas'],
+          keywords: ['cachimba', 'cava', 'mesa', 'vip', 'dic 8', 'dic'],
+          tags: ['con-alcohol', 'packs-botellas'],
         },
         {
           id: 'bot-no-premium',
-          name: 'Resto marcas no premium',
-          description: 'Barceló / Red Label / Seagrams, etc.',
-          price: 70,
-          wholeEuroDefault: true,
-          keywords: ['botella', 'pack'],
-          tags: ['packs-botellas'],
+          name: 'Botella marcas no premium',
+          description: 'Servicio de botella en mesa:',
+          pills: ['Barceló', 'Red Label', 'Seagrams', 'etc.'],
+          price: 70.0,
+          keywords: ['resto marcas no premium', 'botella', 'pack'],
+          tags: ['con-alcohol', 'packs-botellas'],
         },
         {
           id: 'bot-premium',
-          name: 'Marcas premium',
-          description: 'Consulta marcas disponibles y servicio en barra',
+          name: 'Botella marcas premium',
+          description: 'Consulta marcas disponibles y servicio en mesa',
           priceText: 'Preguntar',
-          keywords: ['botella', 'pack', 'vip'],
-          tags: ['packs-botellas'],
+          keywords: ['marcas premium', 'botella', 'pack', 'vip'],
+          tags: ['con-alcohol', 'packs-botellas'],
         },
       ],
     },
@@ -545,42 +825,48 @@
       id: 'vinos',
       name: 'Vinos',
       shortName: 'Vinos',
+      icon: '🍷',
       subtitle: 'Por copas y botellas',
       accent: 'amber',
       items: [
         {
-          id: 'vino-rivera',
-          name: 'Rivera del Duero',
+          id: 'vino-ribera',
+          name: 'Ribera del Duero',
+          description: 'Copa de vino tinto D.O. Ribera del Duero',
           price: 3.0,
-          keywords: ['ribera del duero', 'tinto'],
-          tags: ['sin-gluten'],
+          keywords: ['rivera del duero', 'tinto'],
+          tags: ['con-alcohol', 'sin-gluten'],
         },
         {
           id: 'vino-rueda',
           name: 'Blanco Rueda',
+          description: 'Copa de vino blanco D.O. Rueda',
           price: 3.0,
           keywords: ['verdejo'],
-          tags: ['sin-gluten'],
+          tags: ['con-alcohol', 'sin-gluten'],
         },
         {
           id: 'vino-semidulce',
           name: 'Blanco Semidulce',
+          description: 'Copa de vino blanco fresco y ligeramente dulce',
           price: 3.0,
-          tags: ['sin-gluten'],
+          tags: ['con-alcohol', 'sin-gluten'],
         },
         {
           id: 'vino-frizzante',
           name: 'Frizzante botella',
+          description: 'Botella espumosa fresca y afrutada',
           price: 12.0,
           badge: { label: 'Botella', tone: 'amber' },
-          tags: ['sin-gluten', 'packs-botellas'],
+          tags: ['con-alcohol', 'sin-gluten', 'packs-botellas'],
         },
         {
           id: 'vino-botella',
           name: 'Pide tu botella de vino',
+          description: 'Consulta nuestras referencias disponibles en barra',
           price: 12.0,
           badge: { label: 'Botella', tone: 'amber' },
-          tags: ['sin-gluten', 'packs-botellas'],
+          tags: ['con-alcohol', 'sin-gluten', 'packs-botellas'],
         },
       ],
     },
@@ -778,11 +1064,9 @@
       const value = Number(numericCandidate);
       if (Number.isFinite(value) && value >= 0) {
         const rounded = Math.round(value * 100) / 100;
-        const hadDecimals = /[.,]/.test(trimmed);
         return {
           price: rounded,
           pricePrefix: hasPlusPrefix ? '+' : undefined,
-          wholeEuroDefault: !hadDecimals && Number.isInteger(rounded) && rounded >= 20,
         };
       }
     }
@@ -801,10 +1085,26 @@
     const filterTags = new Set();
     const keywords = [];
     let badge = null;
+    let badgePriority = 0; // 1 = contextual (Con alcohol), 2 = dietary/0,0%/Botella, 3 = specialty
     let featured = false;
+
+    const setBadge = (nextBadge, priority) => {
+      if (priority >= badgePriority) {
+        badge = nextBadge;
+        badgePriority = priority;
+      }
+    };
 
     for (const rawToken of tokens) {
       const norm = normalizeText(rawToken);
+
+      if (norm === 'con-alcohol' || norm === 'con alcohol') {
+        filterTags.add('con-alcohol');
+        if (categoryId === 'cafes') {
+          setBadge({ label: 'Con alcohol', tone: 'amber' }, 1);
+        }
+        continue;
+      }
 
       if (
         norm === 'sin-alcohol' ||
@@ -814,11 +1114,14 @@
         norm === '0.0% sin alcohol'
       ) {
         filterTags.add('sin-alcohol');
-        if (!badge && (norm.includes('0.0') || categoryId === 'mojitos')) {
-          badge = {
-            label: norm === '0.0% sin alcohol' ? '0,0% Sin Alcohol' : '0,0%',
-            tone: 'cyan',
-          };
+        if (norm.includes('0.0') || categoryId === 'mojitos') {
+          setBadge(
+            {
+              label: norm === '0.0% sin alcohol' ? '0,0% Sin Alcohol' : '0,0%',
+              tone: 'cyan',
+            },
+            2
+          );
         }
         continue;
       }
@@ -832,8 +1135,8 @@
       ) {
         filterTags.add('sin-gluten');
         keywords.push('celiacos', 'gluten free');
-        if (!badge && (categoryId === 'cervezas' || norm === 'sin gluten')) {
-          badge = { label: 'Sin Gluten', tone: 'emerald' };
+        if (norm === 'sin gluten') {
+          setBadge({ label: 'Sin Gluten', tone: 'emerald' }, 2);
         }
         continue;
       }
@@ -849,8 +1152,8 @@
         norm === 'vip'
       ) {
         filterTags.add('packs-botellas');
-        if (!badge && norm === 'botella') {
-          badge = { label: 'Botella', tone: 'amber' };
+        if (norm === 'botella') {
+          setBadge({ label: 'Botella', tone: 'amber' }, 2);
         }
         continue;
       }
@@ -865,14 +1168,13 @@
         norm === 'pack estrella' ||
         norm === 'reserva' ||
         norm === 'single malt' ||
-        norm === 'con alcohol' ||
         norm === 'novedad'
       ) {
         if (norm === 'pack estrella') {
           filterTags.add('packs-botellas');
           featured = true;
         }
-        badge = { label: rawToken, tone: 'amber' };
+        setBadge({ label: rawToken, tone: 'amber' }, 3);
         continue;
       }
 
@@ -943,7 +1245,6 @@
         price: priceInfo.price,
         priceText: priceInfo.priceText,
         pricePrefix: priceInfo.pricePrefix,
-        wholeEuroDefault: Boolean(priceInfo.wholeEuroDefault),
         badge: tagInfo.badge || undefined,
         featured: tagInfo.featured,
         keywords: tagInfo.keywords.length > 0 ? tagInfo.keywords : undefined,
@@ -1085,11 +1386,27 @@
           descParts.push(item.pills.join(', '));
         }
 
-        const etiquetas = [...(item.tags || [])];
-        if (item.featured) etiquetas.push('destacado');
-        if (item.badge && !etiquetas.includes(normalizeText(item.badge.label))) {
-          etiquetas.push(item.badge.label);
-        }
+        const etiquetas = [];
+        const seenEtiquetas = new Set();
+        const pushTag = (label) => {
+          const key = normalizeText(label).replace(/[\s-]+/g, '-');
+          if (!label || seenEtiquetas.has(key)) return;
+          seenEtiquetas.add(key);
+          etiquetas.push(label);
+        };
+
+        (item.tags || []).forEach((tag) => {
+          if (tag === 'con-alcohol') {
+            pushTag('Con alcohol');
+          } else if (tag === 'sin-gluten' && item.badge && normalizeText(item.badge.label) === 'sin gluten') {
+            pushTag('Sin Gluten');
+          } else {
+            pushTag(tag);
+          }
+        });
+
+        if (item.featured) pushTag('destacado');
+        if (item.badge) pushTag(item.badge.label);
 
         const priceStr = formatItemPrice(item).replace(/\s*€$/, '');
 
@@ -1207,10 +1524,7 @@
     return out;
   }
 
-  function formatEuroNumber(num, wholeEuroDefault) {
-    if (wholeEuroDefault && Number.isInteger(num)) {
-      return `${num} €`;
-    }
+  function formatEuroNumber(num) {
     return `${num.toFixed(2).replace('.', ',')} €`;
   }
 
@@ -1219,7 +1533,7 @@
       return item.priceText.trim();
     }
     const prefix = item.pricePrefix || '';
-    return `${prefix}${formatEuroNumber(item.price, Boolean(item.wholeEuroDefault))}`;
+    return `${prefix}${formatEuroNumber(item.price)}`;
   }
 
   /* ========================================================================
@@ -1398,13 +1712,13 @@
         if (unique.size === 1) {
           const single = prices[0];
           return {
-            label: `Todos ${formatEuroNumber(single.price, Boolean(single.wholeEuroDefault))}`,
+            label: `Todos ${formatEuroNumber(single.price)}`,
             tone: cat.sectionBadge.tone,
           };
         }
         const minPrice = Math.min(...prices.map((p) => p.price));
         return {
-          label: `Desde ${formatEuroNumber(minPrice, false)}`,
+          label: `Desde ${formatEuroNumber(minPrice)}`,
           tone: cat.sectionBadge.tone,
         };
       }
