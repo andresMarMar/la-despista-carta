@@ -169,7 +169,7 @@
         {
           id: 'sma-tequila-sunrise',
           name: 'Tequila Sunrise',
-          description: 'Cóctel frozen con tequila y notas cítricas',
+          description: 'Tequila, naranja, piña y granadina',
           price: 7.5,
           tags: ['con-alcohol'],
         },
@@ -183,7 +183,7 @@
         {
           id: 'sma-tropical-crazy',
           name: 'Tropical Crazy',
-          description: 'Combinado frozen tropical con alcohol',
+          description: 'Piña, mango, papaya, licor de mora y vodka',
           price: 7.5,
           tags: ['con-alcohol'],
         },
@@ -197,14 +197,14 @@
         {
           id: 'sma-banana-splash',
           name: 'Banana Splash',
-          description: 'Cóctel frozen de plátano con licor',
+          description: 'Ron blanco, coco, plátano y piña',
           price: 7.5,
           tags: ['con-alcohol'],
         },
         {
           id: 'sma-exotico',
           name: 'Exótico',
-          description: 'Mezcla frozen refrescante de frutas exóticas',
+          description: 'Vodka, licor de melón, mango, melón, piña y kiwi',
           price: 7.5,
           tags: ['con-alcohol'],
         },
@@ -870,6 +870,162 @@
         },
       ],
     },
+    {
+      id: 'shishas',
+      name: 'Shishas',
+      shortName: 'Shishas',
+      icon: '💨',
+      subtitle: 'Carta de sabores para mesa y terraza · +18',
+      sectionBadge: { label: 'Especialidad · +18', tone: 'blue' },
+      accent: 'blue',
+      compactGrid: true,
+      items: [
+        {
+          id: 'shisha-bloody-punch',
+          name: 'Bloody Punch',
+          description: 'Pomelo Naranja',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-miss-joosy',
+          name: 'Miss Joosy',
+          description: 'Frambuesa Fresa',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-ice-kaztuz',
+          name: 'Ice Kaztuz',
+          description: 'Cactus',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah', 'kaktuz'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-big-boy',
+          name: 'Big Boy',
+          description: 'Sandía Menta',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-casper',
+          name: 'Casper',
+          description: 'Limón',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-eskino-lemon',
+          name: 'Eskino Lemon',
+          description: '(Revoshi) Limón',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah', 'eskimo lemon', 'revoshi'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-black-nana',
+          name: 'Black Nana',
+          description: 'Uva',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-oasis',
+          name: 'Oasis',
+          description: 'Piña Pomelo Mango',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-carnival',
+          name: 'Carnival',
+          description: 'Mezcla de Frutas Exóticas',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-tokyo',
+          name: 'Tokyo',
+          description: 'Melocotón Lima Hielo',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-disco',
+          name: 'Disco',
+          description: 'Melocotón',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-bonnie-n-clyde',
+          name: "Bonnie'n Clyde",
+          description: 'Manzana Helada',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah', 'bonnie and clyde'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-unknown',
+          name: 'Unknown',
+          description: 'Higos con Lima',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-africa-queen',
+          name: 'África Queen',
+          description: 'Mix de Frutas',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah', 'african queen'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-purple-krush',
+          name: 'Purple Krush',
+          description: 'Refresco de Uva',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-cucumberita',
+          name: 'Cucumberita',
+          description: 'Cóctel Margarita Pepino',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-subzero',
+          name: 'Subzero',
+          description: 'Menta Floral',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+        {
+          id: 'shisha-squeeze-yellow',
+          name: 'Squeeze Yellow',
+          description: 'Limonada Menta',
+          priceText: 'Preguntar',
+          keywords: ['shisha', 'cachimba', 'hookah'],
+          tags: ['shisha'],
+        },
+      ],
+    },
   ];
 
   /* ========================================================================
@@ -1163,6 +1319,12 @@
         continue;
       }
 
+      if (norm === 'shisha' || norm === 'cachimba' || norm === 'hookah') {
+        filterTags.add('shisha');
+        keywords.push('shisha', 'cachimba', 'hookah');
+        continue;
+      }
+
       if (
         norm === 'especialidad' ||
         norm === 'pack estrella' ||
@@ -1170,6 +1332,11 @@
         norm === 'single malt' ||
         norm === 'novedad'
       ) {
+        if (norm === 'especialidad' && categoryId === 'shishas') {
+          filterTags.add('shisha');
+          keywords.push('shisha', 'cachimba', 'hookah');
+          continue;
+        }
         if (norm === 'pack estrella') {
           filterTags.add('packs-botellas');
           featured = true;
@@ -1225,8 +1392,14 @@
           shortName: KNOWN_SHORT_NAMES[catId] || catName,
           icon: catIcon,
           subtitle: '',
-          accent: catId === 'smoothies-sin-alcohol' || catId === 'refrescos' || catId === 'vodka' ? 'blue' : 'amber',
-          compactGrid: catId === 'smoothies-con-alcohol',
+          accent:
+            catId === 'smoothies-sin-alcohol' ||
+            catId === 'refrescos' ||
+            catId === 'vodka' ||
+            catId === 'shishas'
+              ? 'blue'
+              : 'amber',
+          compactGrid: catId === 'smoothies-con-alcohol' || catId === 'shishas',
           items: [],
         };
         categoryMap.set(catId, category);
@@ -1258,6 +1431,8 @@
     orderedCategories.forEach((cat) => {
       if (cat.id === 'botellas') {
         cat.sectionBadge = { label: 'Packs VIP', tone: 'amber' };
+      } else if (cat.id === 'shishas') {
+        cat.sectionBadge = { label: 'Especialidad · +18', tone: 'blue' };
       } else if (cat.id === 'smoothies-sin-alcohol' || cat.id === 'smoothies-con-alcohol') {
         cat.sectionBadge = {
           label: '',
@@ -1398,6 +1573,8 @@
         (item.tags || []).forEach((tag) => {
           if (tag === 'con-alcohol') {
             pushTag('Con alcohol');
+          } else if (tag === 'shisha') {
+            pushTag('Especialidad');
           } else if (tag === 'sin-gluten' && item.badge && normalizeText(item.badge.label) === 'sin gluten') {
             pushTag('Sin Gluten');
           } else {
