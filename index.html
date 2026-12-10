@@ -31,15 +31,17 @@
         extend: {
           colors: {
             night: {
-              950: '#080b11',
-              900: '#0d131f',
-              800: '#111827',
-              750: '#162033',
-              700: '#1e293b',
+              950: '#070a10',
+              900: '#0c121e',
+              850: '#0f1624',
+              800: '#131c2e',
+              750: '#192439',
+              700: '#22304a',
             },
             botanic: '#062319',
             brand: {
               cyan: '#00c4cc',
+              cyanSoft: '#38d9e0',
               cyanDeep: '#0891b2',
               yellow: '#fbb034',
               mustard: '#eab308',
@@ -51,9 +53,9 @@
             display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           boxShadow: {
-            'cyan-glow': '0 0 24px -4px rgba(0, 196, 204, 0.42)',
-            'yellow-glow': '0 0 24px -4px rgba(251, 176, 52, 0.38)',
-            'card': '0 10px 30px -14px rgba(0, 0, 0, 0.78)',
+            'cyan-glow': '0 0 22px -6px rgba(0, 196, 204, 0.34)',
+            'yellow-glow': '0 0 22px -6px rgba(251, 176, 52, 0.32)',
+            'card': '0 8px 24px -14px rgba(0, 0, 0, 0.85)',
           },
         },
       },
@@ -70,84 +72,91 @@
     <div class="ambient-orb ambient-orb-yellow"></div>
   </div>
 
-  <!-- Compact Urban Lounge Header -->
-  <header class="relative z-20 border-b border-night-700/80 bg-night-950/85 backdrop-blur-md">
-    <div class="max-w-2xl mx-auto px-4 py-3.5">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Official Circular Bicolor Logo + Brand Title & Location -->
-        <div class="flex items-center gap-3 min-w-0">
-          <!-- Circular White Emblem SVG ("La" & "tá" Turquoise + "despis" Mustard Yellow) -->
-          <div
-            class="brand-emblem shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center p-0.5"
-            role="img"
-            aria-label="Logotipo oficial de La Despistá"
-          >
-            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="60" cy="60" r="57" fill="#ffffff" />
-              <circle cx="60" cy="60" r="53.5" fill="none" stroke="#00c2cb" stroke-opacity="0.22" stroke-width="2" />
-              <!-- Subtle decorative sparks matching neon sign flair -->
-              <circle cx="91" cy="34" r="3" fill="#eab308" />
-              <circle cx="29" cy="86" r="2.5" fill="#00c2cb" />
-              <!-- "La" in vibrant turquoise -->
-              <text
-                x="60"
-                y="47"
-                text-anchor="middle"
-                font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif"
-                font-weight="800"
-                font-size="28"
-                letter-spacing="-0.5"
-                fill="#00b4be"
-              >La</text>
-              <!-- "despis" in warm mustard yellow + "tá" in vibrant turquoise -->
-              <text
-                x="60"
-                y="73"
-                text-anchor="middle"
-                font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif"
-                font-weight="800"
-                font-size="19.5"
-                letter-spacing="-0.4"
-              ><tspan fill="#eab308">despis</tspan><tspan fill="#00b4be">tá</tspan></text>
-              <!-- Minimal neon underline accent -->
-              <rect x="35" y="83" width="31" height="3.5" rx="1.75" fill="#eab308" />
-              <rect x="69" y="83" width="16" height="3.5" rx="1.75" fill="#00c2cb" />
-            </svg>
-          </div>
+  <!-- Refined Urban Lounge Header -->
+  <header class="header-surface relative z-20 border-b border-white/[0.07]">
+    <div class="max-w-2xl mx-auto px-4 pt-5 pb-4 sm:pt-6 sm:pb-5">
+      <!-- Primary Brand Identity Row -->
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <!-- Official Circular Bicolor Logo ("La" & "tá" Turquoise + "despis" Mustard Yellow) -->
+        <div
+          class="brand-emblem shrink-0 w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full bg-white flex items-center justify-center p-0.5"
+          role="img"
+          aria-label="Logotipo oficial de La Despistá"
+        >
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="60" cy="60" r="57" fill="#ffffff" />
+            <circle cx="60" cy="60" r="53.5" fill="none" stroke="#00c2cb" stroke-opacity="0.22" stroke-width="2" />
+            <!-- Subtle decorative sparks matching neon sign flair -->
+            <circle cx="91" cy="34" r="3" fill="#eab308" />
+            <circle cx="29" cy="86" r="2.5" fill="#00c2cb" />
+            <!-- "La" in vibrant turquoise -->
+            <text
+              x="60"
+              y="47"
+              text-anchor="middle"
+              font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif"
+              font-weight="800"
+              font-size="28"
+              letter-spacing="-0.5"
+              fill="#00b4be"
+            >La</text>
+            <!-- "despis" in warm mustard yellow + "tá" in vibrant turquoise -->
+            <text
+              x="60"
+              y="73"
+              text-anchor="middle"
+              font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif"
+              font-weight="800"
+              font-size="19.5"
+              letter-spacing="-0.4"
+            ><tspan fill="#eab308">despis</tspan><tspan fill="#00b4be">tá</tspan></text>
+            <!-- Minimal neon underline accent -->
+            <rect x="35" y="83" width="31" height="3.5" rx="1.75" fill="#eab308" />
+            <rect x="69" y="83" width="16" height="3.5" rx="1.75" fill="#00c2cb" />
+          </svg>
+        </div>
 
-          <div class="min-w-0">
-            <h1 class="font-display text-2xl sm:text-[28px] font-extrabold leading-none tracking-tight truncate neon-title">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h1 class="font-display text-[26px] sm:text-[32px] font-extrabold leading-none tracking-tight neon-title">
               <span class="text-brand-cyan">La</span>
               <span class="text-brand-yellow">Despis</span><span class="text-brand-cyan">tá</span>
             </h1>
-            <p class="text-[11px] font-display font-bold uppercase tracking-[0.16em] text-cyan-300/85 mt-1">
+            <span class="hidden sm:inline text-slate-600 font-light" aria-hidden="true">·</span>
+            <p class="font-display text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-slate-300/90 mt-1 sm:mt-0">
               Lounge Bar &amp; Terraza
             </p>
-            <a
-              href="https://maps.google.com/?q=Calle+Gonzalo+Gallas+3+Granada"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-brand-cyan transition-colors"
-              title="Ver ubicación en Google Maps"
-            >
-              <svg class="w-3.5 h-3.5 text-brand-cyan shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span class="truncate">C. Gonzalo Gallas, 3 · Granada</span>
-            </a>
           </div>
+          <p class="text-xs text-slate-400 mt-1.5 leading-snug">
+            Carta digital · Copas, cócteles y shishas en Granada
+          </p>
         </div>
+      </div>
 
-        <!-- Instagram CTA -->
+      <!-- Balanced Location & Social Strip -->
+      <div class="mt-3.5 pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+        <a
+          href="https://maps.google.com/?q=Calle+Gonzalo+Gallas+3+Granada"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 min-h-[34px] text-xs font-medium text-slate-300 hover:text-cyan-200 transition-colors min-w-0"
+          title="Ver ubicación en Google Maps"
+        >
+          <svg class="w-3.5 h-3.5 text-brand-cyan/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span class="truncate">C. Gonzalo Gallas, 3 · Granada</span>
+        </a>
+
         <a
           href="https://instagram.com/ladespista"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Seguir a La Despistá en Instagram (@ladespista)"
-          class="shrink-0 inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-full bg-night-800 hover:bg-night-750 border border-night-700 hover:border-brand-cyan/60 text-xs font-semibold text-slate-100 hover:text-cyan-100 transition-all active:scale-95 shadow-card"
+          class="shrink-0 inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-white/[0.04] hover:bg-brand-cyan/10 border border-white/[0.1] hover:border-brand-cyan/40 text-xs font-semibold text-slate-200 hover:text-cyan-100 transition-all active:scale-95"
         >
-          <svg class="w-4 h-4 text-brand-cyan shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 text-brand-cyan/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
             <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -159,13 +168,13 @@
   </header>
 
   <!-- Sticky Controls: Search, Quick Filters & Category Bar -->
-  <div id="stickyControls" class="sticky top-0 z-30 bg-night-950/92 backdrop-blur-xl border-b border-night-700/80 shadow-[0_8px_28px_rgba(0,0,0,0.52)]">
-    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+  <div id="stickyControls" class="sticky top-0 z-30 bg-night-950/90 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-3 space-y-2.5">
       <!-- Instant Search Bar -->
       <div class="relative">
         <label for="searchInput" class="sr-only">Buscar en la carta de La Despistá</label>
         <svg
-          class="pointer-events-none w-4 h-4 text-brand-cyan/80 absolute left-3.5 top-1/2 -translate-y-1/2"
+          class="pointer-events-none w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -182,8 +191,8 @@
           type="search"
           inputmode="search"
           autocomplete="off"
-          placeholder="Buscar bebida, cóctel, cerveza, marca..."
-          class="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-night-800 border border-night-700 focus:border-brand-cyan focus:ring-2 focus:ring-brand-cyan/25 text-sm text-white placeholder-slate-400 outline-none transition-all"
+          placeholder="Buscar bebida, cóctel, cerveza, shisha, marca..."
+          class="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-night-850 border border-white/[0.09] focus:border-brand-cyan/60 focus:ring-2 focus:ring-brand-cyan/15 text-sm text-white placeholder-slate-400 outline-none transition-all"
         />
         <button
           id="clearSearchBtn"
@@ -203,13 +212,13 @@
         id="quickFilters"
         role="group"
         aria-label="Filtros rápidos"
-        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+        class="scroll-fade-x flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 pl-5 pr-7 py-0.5"
       >
         <button
           type="button"
           data-filter="all"
           aria-pressed="true"
-          class="filter-chip filter-chip-active shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95"
+          class="filter-chip filter-chip-active shrink-0 min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium transition-all active:scale-95"
         >
           Todos
         </button>
@@ -217,36 +226,36 @@
           type="button"
           data-filter="sin-alcohol"
           aria-pressed="false"
-          class="filter-chip shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1.5"
+          class="filter-chip shrink-0 min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium transition-all active:scale-95 inline-flex items-center gap-1.5"
         >
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-cyan" aria-hidden="true"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-cyan/80" aria-hidden="true"></span>
           0,0% Sin Alcohol
         </button>
         <button
           type="button"
           data-filter="sin-gluten"
           aria-pressed="false"
-          class="filter-chip shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1.5"
+          class="filter-chip shrink-0 min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium transition-all active:scale-95 inline-flex items-center gap-1.5"
         >
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80" aria-hidden="true"></span>
           Sin Gluten
         </button>
         <button
           type="button"
           data-filter="packs-botellas"
           aria-pressed="false"
-          class="filter-chip shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1.5"
+          class="filter-chip shrink-0 min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium transition-all active:scale-95 inline-flex items-center gap-1.5"
         >
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-yellow" aria-hidden="true"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-yellow/80" aria-hidden="true"></span>
           Packs &amp; Botellas
         </button>
       </div>
 
-      <!-- Horizontal Categories Bar -->
+      <!-- Horizontal Categories Bar with Soft Edge Fade -->
       <nav
         id="categoryNav"
         aria-label="Categorías de la carta"
-        class="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth pt-0.5 -mx-4 px-4"
+        class="scroll-fade-x flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth pt-0.5 pb-0.5 -mx-4 pl-5 pr-7"
       >
         <!-- Populated dynamically by app.js -->
       </nav>
@@ -254,7 +263,7 @@
   </div>
 
   <!-- Main Menu Content -->
-  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-20">
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-20">
     <!-- Active Filter / Search Status Strip -->
     <div id="statusBar" class="hidden mb-4 rounded-xl bg-night-800/95 border border-night-700 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
       <p id="statusText" class="text-slate-200 font-medium"></p>
@@ -336,7 +345,7 @@
     </div>
 
     <!-- Dynamic Menu Sections Container -->
-    <div id="menuContainer" class="space-y-8" aria-live="polite">
+    <div id="menuContainer" class="space-y-9 sm:space-y-10" aria-live="polite">
       <!-- Populated dynamically by app.js -->
     </div>
 

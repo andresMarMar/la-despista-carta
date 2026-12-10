@@ -1783,12 +1783,12 @@
      ======================================================================== */
   function badgeClasses(tone) {
     if (tone === 'blue' || tone === 'cyan') {
-      return 'bg-brand-cyan/15 text-cyan-300 border-brand-cyan/35';
+      return 'bg-brand-cyan/10 text-cyan-200/90 border-brand-cyan/25';
     }
     if (tone === 'emerald') {
-      return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+      return 'bg-emerald-500/12 text-emerald-300/95 border-emerald-400/25';
     }
-    return 'bg-brand-yellow/15 text-brand-price border-brand-yellow/35';
+    return 'bg-brand-yellow/12 text-amber-200/95 border-brand-yellow/25';
   }
 
   function renderCategoryNav(visibleCategories) {
@@ -1806,13 +1806,13 @@
     els.categoryNav.innerHTML = visibleCategories
       .map((cat) => {
         const isActive = cat.id === state.activeCategoryId;
-        const iconPrefix = cat.icon ? `<span class="mr-1" aria-hidden="true">${escapeHtml(cat.icon)}</span>` : '';
+        const iconPrefix = cat.icon ? `<span class="mr-1 opacity-90" aria-hidden="true">${escapeHtml(cat.icon)}</span>` : '';
         return `
           <button
             type="button"
             data-cat-id="${cat.id}"
             aria-current="${isActive ? 'true' : 'false'}"
-            class="cat-pill ${isActive ? 'cat-pill-active' : ''} shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full font-display text-xs font-semibold tracking-wide whitespace-nowrap"
+            class="cat-pill ${isActive ? 'cat-pill-active' : ''} shrink-0 min-h-[34px] px-3.5 py-1 rounded-full font-display text-xs font-medium tracking-wide whitespace-nowrap"
           >
             ${iconPrefix}${escapeHtml(cat.shortName)}
           </button>
@@ -1827,40 +1827,41 @@
     const isTextPrice = typeof item.priceText === 'string' && item.priceText.trim() !== '';
 
     const badgeHtml = item.badge
-      ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide border ${badgeClasses(item.badge.tone)}">${escapeHtml(item.badge.label)}</span>`
+      ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border ${badgeClasses(item.badge.tone)}">${escapeHtml(item.badge.label)}</span>`
       : '';
 
     const descHtml = item.description
-      ? `<p class="text-xs text-slate-300/90 leading-relaxed mt-1">${highlightMatch(item.description, query)}</p>`
+      ? `<p class="text-[12.5px] text-slate-300/80 leading-relaxed mt-1.5">${highlightMatch(item.description, query)}</p>`
       : '';
 
     const pillsHtml =
       Array.isArray(item.pills) && item.pills.length > 0
-        ? `<div class="flex flex-wrap gap-1.5 mt-2.5">
+        ? `<div class="flex flex-wrap gap-1.5 mt-3">
             ${item.pills
               .map(
                 (pill) =>
-                  `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-night-900/90 border border-night-700 text-[11px] font-medium text-slate-200">${highlightMatch(pill, query)}</span>`
+                  `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-night-950/75 border border-white/[0.08] text-[11px] font-medium text-slate-200/95">${highlightMatch(pill, query)}</span>`
               )
               .join('')}
           </div>`
         : '';
 
-    const priceColorClass = isTextPrice
-      ? 'text-brand-cyan text-xs sm:text-sm uppercase tracking-wider'
-      : 'text-brand-price text-[15px] sm:text-base';
-    const cardPadding = compactMode ? 'px-3.5 py-3' : 'px-4 py-3.5';
+    const priceHtml = isTextPrice
+      ? `<span class="price-pill price-consult shrink-0 inline-flex items-center font-sans leading-none mt-0.5">${escapeHtml(displayPrice)}</span>`
+      : `<span class="price-pill price-numeric shrink-0 inline-flex items-center font-display font-bold text-[15px] sm:text-base leading-none pt-0.5">${escapeHtml(displayPrice)}</span>`;
+
+    const cardPadding = compactMode ? 'px-4 py-3.5' : 'px-4 py-3.5 sm:px-5 sm:py-4';
     const featuredClass = item.featured ? 'menu-card-featured' : '';
 
     return `
       <article
         data-item-id="${item.id}"
-        class="menu-card ${featuredClass} rounded-2xl ${cardPadding} shadow-card"
+        class="menu-card ${featuredClass} rounded-2xl ${cardPadding}"
       >
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start justify-between gap-3.5">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <h3 class="text-[15px] sm:text-base font-semibold text-slate-50 leading-snug">
+              <h3 class="text-[15px] sm:text-[15.5px] font-semibold text-slate-50 leading-snug">
                 ${highlightMatch(item.name, query)}
               </h3>
               ${badgeHtml}
@@ -1868,11 +1869,7 @@
             ${descHtml}
           </div>
 
-          <span
-            class="price-pill shrink-0 inline-flex items-center font-display font-bold ${priceColorClass} leading-none pt-0.5"
-          >
-            ${escapeHtml(displayPrice)}
-          </span>
+          ${priceHtml}
         </div>
         ${pillsHtml}
       </article>
@@ -1965,8 +1962,8 @@
           : '';
 
         const gridClass = cat.compactGrid
-          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
-          : 'space-y-2.5';
+          ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5'
+          : 'space-y-3';
 
         const sectionIconHtml = cat.icon
           ? `<span class="text-lg sm:text-xl leading-none" aria-hidden="true">${escapeHtml(cat.icon)}</span>`
@@ -1974,16 +1971,16 @@
 
         return `
           <section id="cat-${cat.id}" data-section-id="${cat.id}" class="menu-section">
-            <div class="flex items-end justify-between gap-3 mb-3">
+            <div class="flex items-end justify-between gap-3 mb-3.5">
               <div class="min-w-0">
                 <div class="flex items-center gap-2.5">
-                  <span class="w-1.5 h-6 rounded-full bg-gradient-to-b ${accentBar} shrink-0 shadow-[0_0_12px_rgba(0,196,204,0.45)]" aria-hidden="true"></span>
+                  <span class="w-1 h-5 rounded-full bg-gradient-to-b ${accentBar} shrink-0 opacity-90" aria-hidden="true"></span>
                   ${sectionIconHtml}
-                  <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white leading-none tracking-tight">
+                  <h2 class="font-display text-xl sm:text-[22px] font-bold text-white leading-none tracking-tight">
                     ${escapeHtml(cat.name)}
                   </h2>
                 </div>
-                ${cat.subtitle ? `<p class="text-xs text-slate-400 mt-1.5 pl-4">${escapeHtml(cat.subtitle)}</p>` : ''}
+                ${cat.subtitle ? `<p class="text-xs text-slate-400 mt-1.5 pl-3.5">${escapeHtml(cat.subtitle)}</p>` : ''}
               </div>
               ${sectionBadgeHtml}
             </div>
