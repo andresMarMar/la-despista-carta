@@ -2,22 +2,33 @@
   'use strict';
 
   /* ========================================================================
-     0. GOOGLE SHEETS CSV DATA SOURCE CONFIGURATION
+     0. GOOGLE APPS SCRIPT / GOOGLE SHEETS DATA SOURCE CONFIGURATION
      ========================================================================
-     Para activar la sincronización en tiempo real desde Google Sheets:
-     1. En Google Sheets ve a: Archivo -> Compartir -> Publicar en la web.
-     2. Elige la hoja de la carta y el formato "Valores separados por comas (.csv)".
-     3. Copia la URL generada y pégala en `googleSheetsCsvUrl`.
-     También puedes probar cualquier hoja sin editar código pasando `?sheet=URL_CSV`.
+     Para activar la sincronización casi instantánea desde Google Apps Script:
+     1. Abre tu Google Sheet -> Extensiones -> Apps Script.
+     2. Copia el contenido de `apps-script/Code.gs` y guarda el proyecto.
+     3. Implementar -> Nueva implementación -> Aplicación web:
+        - Ejecutar como: Yo
+        - Quién tiene acceso: Cualquier persona
+     4. Copia la URL generada (terminada en `/exec`) y pégala en `SHEET_WEBAPP_URL`.
 
-     Columnas esperadas en la hoja:
+     Compatibilidad:
+     - Si `SHEET_WEBAPP_URL` tiene una URL válida, se consulta de forma prioritaria.
+     - Si `SHEET_WEBAPP_URL` está vacía, se mantiene `googleSheetsCsvUrl` como respaldo remoto.
+     - También puedes probar cualquier endpoint `/exec` o CSV sin editar código
+       pasando `?sheet=URL_ENDPOINT`.
+
+     Columnas esperadas en la pestaña `carta`:
      categoria_id, categoria_nombre, categoria_icono, item_nombre,
      item_precio, item_descripcion, item_etiquetas, disponible
      ======================================================================== */
+  const SHEET_WEBAPP_URL = '';
+
   const DATA_SOURCE_CONFIG = {
+    sheetWebAppUrl: SHEET_WEBAPP_URL,
     googleSheetsCsvUrl:
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdrfbMijAWHY86X3ujNCvo9bna7XUPR8ao73EwfL1g4Sc6G24jN4WG9ELJfJlrIq9xw6AwOPitIoim/pub?gid=1891888972&single=true&output=csv',
-    fetchTimeoutMs: 6500,
+    fetchTimeoutMs: 7500,
     bypassCache: true,
   };
 
@@ -1036,7 +1047,7 @@
 
   const state = {
     categories: FALLBACK_MENU_CATEGORIES,
-    dataSource: 'local-fallback', // 'local-fallback' | 'google-sheets'
+    dataSource: 'local-fallback', // 'local-fallback' | 'google-apps-script' | 'google-sheets'
     isLoading: false,
     query: '',
     filter: 'all', // 'all' | 'sin-alcohol' | 'sin-gluten' | 'packs-botellas'
@@ -1444,7 +1455,97 @@
     return orderedCategories.filter((cat) => cat.items.length > 0);
   }
 
-  function resolveRemoteCsvUrl() {
+  function isAppsScriptUrl(url) {
+    return /script\.google\.com\/macros\/s\/.+\/exec/i.test(String(url || ''));
+  }
+
+  function normalizeRecordKeys(rawObj) {
+    const normalized = {};
+    if (!rawObj || typeof rawObj !== 'object') return normalized;
+    Object.keys(rawObj).forEach((key) => {
+      const cleanKey = normalizeText(key)
+        .trim()
+        .replace(/[\s-]+/g, '_');
+      if (!cleanKey) return;
+      const value = rawObj[key];
+      normalized[cleanKey] = value == null ? '' : String(value).trim();
+    });
+    return normalized;
+  }
+
+  function parseJsonRows(jsonText) {
+    const parsed = JSON.parse(jsonText);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed && Array.isArray(parsed.rows)
+        ? parsed.rows
+        : parsed && Array.isArray(parsed.data)
+          ? parsed.data
+          : parsed && Array.isArray(parsed.items)
+            ? parsed.items
+            : null;
+
+    if (!Array.isArray(list) || list.length === 0) return [];
+
+    // Support 2D matrix (header row + data rows)
+    if (Array.isArray(list[0])) {
+      if (list.length < 2) return [];
+      const headers = list[0].map((h) =>
+        normalizeText(h)
+          .trim()
+          .replace(/[\s-]+/g, '_')
+      );
+      const records = [];
+      for (let r = 1; r < list.length; r++) {
+        const rowValues = Array.isArray(list[r]) ? list[r] : [];
+        const obj = {};
+        for (let c = 0; c < headers.length; c++) {
+          const key = headers[c];
+          if (!key) continue;
+          obj[key] = rowValues[c] == null ? '' : String(rowValues[c]).trim();
+        }
+        records.push(obj);
+      }
+      return records;
+    }
+
+    // Support array of row objects matching the 8-column schema
+    return list
+      .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry))
+      .map(normalizeRecordKeys);
+  }
+
+  function parseRemotePayload(rawText, contentType) {
+    const trimmed = String(rawText || '').replace(/^\uFEFF/, '').trim();
+    if (!trimmed) return [];
+
+    const lowerType = String(contentType || '').toLowerCase();
+    if (lowerType.includes('text/html') || /^<!doctype\s+html\b|^<html\b/i.test(trimmed)) {
+      throw new Error(
+        'La fuente remota devolvió HTML en lugar de datos (revisa el despliegue de Apps Script)'
+      );
+    }
+
+    const looksLikeJson =
+      lowerType.includes('application/json') ||
+      lowerType.includes('+json') ||
+      trimmed.startsWith('[') ||
+      trimmed.startsWith('{');
+
+    if (looksLikeJson) {
+      try {
+        return parseJsonRows(trimmed);
+      } catch (jsonErr) {
+        if (lowerType.includes('json')) {
+          throw new Error(`JSON inválido recibido desde la fuente remota: ${jsonErr.message}`);
+        }
+      }
+    }
+
+    return parseCsv(trimmed);
+  }
+
+  function resolveRemoteDataUrl() {
     try {
       const params = new URLSearchParams(window.location ? window.location.search : '');
       const overrideUrl = (params.get('sheet') || '').trim();
@@ -1454,14 +1555,34 @@
     } catch (_err) {
       // Ignore malformed query strings
     }
-    return String(DATA_SOURCE_CONFIG.googleSheetsCsvUrl || '').trim();
+
+    const webAppUrl = String(DATA_SOURCE_CONFIG.sheetWebAppUrl || SHEET_WEBAPP_URL || '').trim();
+    if (/^https?:\/\//i.test(webAppUrl)) {
+      return webAppUrl;
+    }
+
+    const legacyCsvUrl = String(DATA_SOURCE_CONFIG.googleSheetsCsvUrl || '').trim();
+    if (/^https?:\/\//i.test(legacyCsvUrl)) {
+      return legacyCsvUrl;
+    }
+
+    return '';
   }
 
   function buildFetchUrl(baseUrl) {
     if (!DATA_SOURCE_CONFIG.bypassCache) return baseUrl;
-    const separator = baseUrl.includes('?') ? '&' : '?';
-    return `${baseUrl}${separator}_ts=${Date.now()}`;
+    const cacheBuster = String(Date.now());
+    try {
+      const url = new URL(baseUrl);
+      url.searchParams.set('_', cacheBuster);
+      return url.toString();
+    } catch (_err) {
+      const separator = baseUrl.includes('?') ? '&' : '?';
+      return `${baseUrl}${separator}_=${cacheBuster}`;
+    }
   }
+
+  let activeLoadRequestId = 0;
 
   function setLoadingState(loading) {
     state.isLoading = Boolean(loading);
@@ -1479,7 +1600,8 @@
   }
 
   async function loadCatalogData() {
-    const remoteUrl = resolveRemoteCsvUrl();
+    const requestId = ++activeLoadRequestId;
+    const remoteUrl = resolveRemoteDataUrl();
     if (!remoteUrl) {
       state.dataSource = 'local-fallback';
       rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
@@ -1502,29 +1624,38 @@
       const response = await fetch(buildFetchUrl(remoteUrl), {
         method: 'GET',
         cache: 'no-store',
+        redirect: 'follow',
         signal: controller ? controller.signal : undefined,
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status} al cargar Google Sheets CSV`);
+        throw new Error(`HTTP ${response.status} al cargar la carta remota`);
       }
 
-      const csvText = await response.text();
-      const rows = parseCsv(csvText);
+      const rawText = await response.text();
+      const contentType = response.headers ? response.headers.get('content-type') || '' : '';
+      const rows = parseRemotePayload(rawText, contentType);
       const remoteCategories = buildCategoriesFromCsvRows(rows);
 
       if (remoteCategories.length === 0) {
-        throw new Error('La hoja CSV no contiene productos disponibles válidos');
+        throw new Error('La fuente remota no contiene productos disponibles válidos');
       }
 
-      state.dataSource = 'google-sheets';
+      if (requestId !== activeLoadRequestId) return;
+
+      state.dataSource = isAppsScriptUrl(remoteUrl) ? 'google-apps-script' : 'google-sheets';
       rebuildCatalogIndex(remoteCategories);
     } catch (error) {
-      console.warn('[La Despistá] Fallo al sincronizar Google Sheets, usando carta local de respaldo:', error);
+      if (requestId !== activeLoadRequestId) return;
+      console.warn(
+        '[La Despistá] Fallo al sincronizar la carta remota, usando carta local de respaldo:',
+        error
+      );
       state.dataSource = 'local-fallback';
       rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
+      if (requestId !== activeLoadRequestId) return;
       setLoadingState(false);
       renderMenu();
       syncStickyOffset();
@@ -2155,7 +2286,10 @@
   window.LaDespistaCarta = {
     reload: loadCatalogData,
     getSource: () => state.dataSource,
+    getRemoteUrl: resolveRemoteDataUrl,
+    buildFetchUrl,
     parseCsv,
+    parseRemotePayload,
     buildCategoriesFromCsvRows,
     exportFallbackAsCsv,
   };
