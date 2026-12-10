@@ -23,7 +23,7 @@
      item_precio, item_descripcion, item_etiquetas, disponible
      ======================================================================== */
   const SHEET_WEBAPP_URL =
-    'https://script.google.com/macros/s/AKfycbw63ynMCfE-sYmnSV1_2f3N7P13vNIpRjJLDbGOzx5UVB6vVJbg8tJlhXYjv1OoI2A/exec';
+    'https://script.google.com/macros/s/AKfycbzdvPVOcR0RDEwrWsnKFkUFyQeKU0kkST9PAItS5e6_hQS5ePKyxoE6ATYYtu22vFM/exec';
 
   const DATA_SOURCE_CONFIG = {
     sheetWebAppUrl: SHEET_WEBAPP_URL,
@@ -1428,9 +1428,9 @@
             subtitle: '',
             accent:
               catId === 'smoothies-sin-alcohol' ||
-              catId === 'refrescos' ||
-              catId === 'vodka' ||
-              catId === 'shishas'
+                catId === 'refrescos' ||
+                catId === 'vodka' ||
+                catId === 'shishas'
                 ? 'blue'
                 : 'amber',
             compactGrid: catId === 'smoothies-con-alcohol' || catId === 'shishas',
@@ -2092,11 +2092,11 @@
       Array.isArray(item.pills) && item.pills.length > 0
         ? `<div class="flex flex-wrap gap-1.5 mt-3">
             ${item.pills
-              .map(
-                (pill) =>
-                  `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-night-950/75 border border-white/[0.08] text-[11px] font-medium text-slate-200/95">${highlightMatch(pill, query)}</span>`
-              )
-              .join('')}
+          .map(
+            (pill) =>
+              `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-night-950/75 border border-white/[0.08] text-[11px] font-medium text-slate-200/95">${highlightMatch(pill, query)}</span>`
+          )
+          .join('')}
           </div>`
         : '';
 
