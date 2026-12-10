@@ -22,7 +22,8 @@
      categoria_id, categoria_nombre, categoria_icono, item_nombre,
      item_precio, item_descripcion, item_etiquetas, disponible
      ======================================================================== */
-  const SHEET_WEBAPP_URL = '';
+  const SHEET_WEBAPP_URL =
+    'https://script.google.com/macros/s/AKfycbw63ynMCfE-sYmnSV1_2f3N7P13vNIpRjJLDbGOzx5UVB6vVJbg8tJlhXYjv1OoI2A/exec';
 
   const DATA_SOURCE_CONFIG = {
     sheetWebAppUrl: SHEET_WEBAPP_URL,
