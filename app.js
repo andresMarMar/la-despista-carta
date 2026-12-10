@@ -29,7 +29,7 @@
     sheetWebAppUrl: SHEET_WEBAPP_URL,
     googleSheetsCsvUrl:
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdrfbMijAWHY86X3ujNCvo9bna7XUPR8ao73EwfL1g4Sc6G24jN4WG9ELJfJlrIq9xw6AwOPitIoim/pub?gid=1891888972&single=true&output=csv',
-    fetchTimeoutMs: 7500,
+    fetchTimeoutMs: 15000,
     bypassCache: true,
   };
 
@@ -1049,6 +1049,9 @@
   const state = {
     categories: FALLBACK_MENU_CATEGORIES,
     dataSource: 'local-fallback', // 'local-fallback' | 'google-apps-script' | 'google-sheets'
+    lastSyncError: null,
+    lastSyncAt: null,
+    lastSyncMeta: null,
     isLoading: false,
     query: '',
     filter: 'all', // 'all' | 'sin-alcohol' | 'sin-gluten' | 'packs-botellas'
@@ -1081,7 +1084,8 @@
     categoryByItemId.clear();
 
     const cleaned = sanitizeCategories(categories);
-    const safeCategories = cleaned.length > 0 ? cleaned : sanitizeCategories(FALLBACK_MENU_CATEGORIES);
+    const usedFallback = cleaned.length === 0;
+    const safeCategories = usedFallback ? sanitizeCategories(FALLBACK_MENU_CATEGORIES) : cleaned;
 
     state.categories = safeCategories;
     safeCategories.forEach((cat) => {
@@ -1094,6 +1098,12 @@
     if (safeCategories.length > 0 && !safeCategories.some((c) => c.id === state.activeCategoryId)) {
       state.activeCategoryId = safeCategories[0].id;
     }
+
+    return {
+      usedFallback,
+      categoryCount: safeCategories.length,
+      itemCount: itemLookup.size,
+    };
   }
 
   rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
@@ -1114,7 +1124,8 @@
   }
 
   function detectCsvDelimiter(text) {
-    const firstLine = String(text || '').split(/\r?\n/, 1)[0] || '';
+    const lines = String(text || '').split(/\r?\n/);
+    const firstLine = lines.find((line) => line.trim() !== '') || '';
     let inQuotes = false;
     let commas = 0;
     let semicolons = 0;
@@ -1212,19 +1223,20 @@
   function isRowAvailable(rawValue) {
     const val = String(rawValue == null ? '' : rawValue).trim().toUpperCase();
     if (!val) return true;
-    return val !== 'NO' && val !== 'FALSE' && val !== 'FALSO';
+    return val !== 'NO' && val !== 'FALSE' && val !== 'FALSO' && val !== '0';
   }
 
   function parseSheetPrice(rawPrice) {
-    const trimmed = String(rawPrice || '').trim();
+    const trimmed = rawPrice == null ? '' : String(rawPrice).trim();
     if (!trimmed) {
       return { priceText: 'Preguntar' };
     }
 
     const hasPlusPrefix = /^\+/.test(trimmed);
     const numericCandidate = trimmed
-      .replace(/\s*€\s*$/u, '')
       .replace(/^\+/, '')
+      .replace(/^(?:€|eur)\s*/iu, '')
+      .replace(/\s*(?:€|eur)\s*$/iu, '')
       .trim()
       .replace(',', '.');
 
@@ -1370,73 +1382,87 @@
   }
 
   /**
-   * Transforms parsed CSV rows with columns:
+   * Transforms parsed CSV/JSON rows with columns:
    * categoria_id, categoria_nombre, categoria_icono, item_nombre,
    * item_precio, item_descripcion, item_etiquetas, disponible
+   * Isolates per-row errors so one malformed row never discards valid items.
    */
-  function buildCategoriesFromCsvRows(rows) {
-    if (!Array.isArray(rows) || rows.length === 0) return [];
+  function buildCategoriesWithDiagnostics(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return { categories: [], skippedRows: 0 };
+    }
 
     const categoryMap = new Map();
     const orderedCategories = [];
+    let skippedRows = 0;
 
     rows.forEach((row, index) => {
-      if (!isRowAvailable(row.disponible)) return;
+      try {
+        if (!row || typeof row !== 'object') {
+          skippedRows++;
+          return;
+        }
 
-      const itemName = String(row.item_nombre || '').trim();
-      if (!itemName) return;
+        if (!isRowAvailable(row.disponible)) return;
 
-      const rawCatName = String(row.categoria_nombre || '').trim();
-      const rawCatId = String(row.categoria_id || '').trim();
-      const description = String(row.item_descripcion || '').trim();
+        const itemName = String(row.item_nombre == null ? '' : row.item_nombre).trim();
+        if (!itemName) return;
 
-      if (isExcludedText(`${rawCatId} ${rawCatName} ${itemName} ${description}`)) return;
+        const rawCatName = String(row.categoria_nombre == null ? '' : row.categoria_nombre).trim();
+        const rawCatId = String(row.categoria_id == null ? '' : row.categoria_id).trim();
+        const description = String(row.item_descripcion == null ? '' : row.item_descripcion).trim();
 
-      const catId = slugify(rawCatId || rawCatName || 'carta');
-      const catName = rawCatName || rawCatId || 'Carta';
-      const catIcon = String(row.categoria_icono || '').trim();
+        if (isExcludedText(`${rawCatId} ${rawCatName} ${itemName} ${description}`)) return;
 
-      let category = categoryMap.get(catId);
-      if (!category) {
-        category = {
-          id: catId,
-          name: catName,
-          shortName: KNOWN_SHORT_NAMES[catId] || catName,
-          icon: catIcon,
-          subtitle: '',
-          accent:
-            catId === 'smoothies-sin-alcohol' ||
-            catId === 'refrescos' ||
-            catId === 'vodka' ||
-            catId === 'shishas'
-              ? 'blue'
-              : 'amber',
-          compactGrid: catId === 'smoothies-con-alcohol' || catId === 'shishas',
-          items: [],
+        const catId = slugify(rawCatId || rawCatName || 'carta');
+        const catName = rawCatName || rawCatId || 'Carta';
+        const catIcon = String(row.categoria_icono == null ? '' : row.categoria_icono).trim();
+
+        let category = categoryMap.get(catId);
+        if (!category) {
+          category = {
+            id: catId,
+            name: catName,
+            shortName: KNOWN_SHORT_NAMES[catId] || catName,
+            icon: catIcon,
+            subtitle: '',
+            accent:
+              catId === 'smoothies-sin-alcohol' ||
+              catId === 'refrescos' ||
+              catId === 'vodka' ||
+              catId === 'shishas'
+                ? 'blue'
+                : 'amber',
+            compactGrid: catId === 'smoothies-con-alcohol' || catId === 'shishas',
+            items: [],
+          };
+          categoryMap.set(catId, category);
+          orderedCategories.push(category);
+        } else if (!category.icon && catIcon) {
+          category.icon = catIcon;
+        }
+
+        const priceInfo = parseSheetPrice(row.item_precio);
+        const tagInfo = parseSheetTags(row.item_etiquetas, catId);
+
+        const item = {
+          id: `gs-${catId}-${index + 1}-${slugify(itemName).slice(0, 24)}`,
+          name: itemName,
+          description: description || undefined,
+          price: priceInfo.price,
+          priceText: priceInfo.priceText,
+          pricePrefix: priceInfo.pricePrefix,
+          badge: tagInfo.badge || undefined,
+          featured: tagInfo.featured,
+          keywords: tagInfo.keywords.length > 0 ? tagInfo.keywords : undefined,
+          tags: tagInfo.tags,
         };
-        categoryMap.set(catId, category);
-        orderedCategories.push(category);
-      } else if (!category.icon && catIcon) {
-        category.icon = catIcon;
+
+        category.items.push(item);
+      } catch (rowError) {
+        skippedRows++;
+        console.warn(`[La Despistá] Fila remota #${index + 2} omitida por formato inválido:`, rowError);
       }
-
-      const priceInfo = parseSheetPrice(row.item_precio);
-      const tagInfo = parseSheetTags(row.item_etiquetas, catId);
-
-      const item = {
-        id: `gs-${catId}-${index + 1}-${slugify(itemName).slice(0, 24)}`,
-        name: itemName,
-        description: description || undefined,
-        price: priceInfo.price,
-        priceText: priceInfo.priceText,
-        pricePrefix: priceInfo.pricePrefix,
-        badge: tagInfo.badge || undefined,
-        featured: tagInfo.featured,
-        keywords: tagInfo.keywords.length > 0 ? tagInfo.keywords : undefined,
-        tags: tagInfo.tags,
-      };
-
-      category.items.push(item);
     });
 
     // Infer clean dynamic section badges when appropriate
@@ -1453,7 +1479,14 @@
       }
     });
 
-    return orderedCategories.filter((cat) => cat.items.length > 0);
+    return {
+      categories: orderedCategories.filter((cat) => cat.items.length > 0),
+      skippedRows,
+    };
+  }
+
+  function buildCategoriesFromCsvRows(rows) {
+    return buildCategoriesWithDiagnostics(rows).categories;
   }
 
   function isAppsScriptUrl(url) {
@@ -1584,6 +1617,7 @@
   }
 
   let activeLoadRequestId = 0;
+  let activeAbortController = null;
 
   function setLoadingState(loading) {
     state.isLoading = Boolean(loading);
@@ -1601,13 +1635,26 @@
   }
 
   async function loadCatalogData() {
+    if (activeAbortController) {
+      try {
+        activeAbortController.abort();
+      } catch (_abortErr) {
+        // Ignore abort errors from superseded requests
+      }
+      activeAbortController = null;
+    }
+
     const requestId = ++activeLoadRequestId;
     const remoteUrl = resolveRemoteDataUrl();
     if (!remoteUrl) {
       state.dataSource = 'local-fallback';
+      state.lastSyncError = 'No hay URL remota configurada';
+      state.lastSyncAt = new Date().toISOString();
+      state.lastSyncMeta = { url: '', reason: 'empty-url' };
       rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
       setLoadingState(false);
       renderMenu();
+      syncStickyOffset();
       handleScroll();
       return;
     }
@@ -1615,47 +1662,119 @@
     setLoadingState(true);
 
     let timeoutId = null;
+    let didTimeout = false;
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeAbortController = controller;
+
+    const fetchUrl = buildFetchUrl(remoteUrl);
+    const syncMeta = {
+      url: remoteUrl,
+      fetchUrl,
+      httpStatus: null,
+      contentType: '',
+      responseLength: 0,
+      rawRowCount: 0,
+      skippedRows: 0,
+      categoryCount: 0,
+      itemCount: 0,
+    };
 
     try {
       if (controller && DATA_SOURCE_CONFIG.fetchTimeoutMs > 0) {
-        timeoutId = setTimeout(() => controller.abort(), DATA_SOURCE_CONFIG.fetchTimeoutMs);
+        timeoutId = setTimeout(() => {
+          didTimeout = true;
+          controller.abort();
+        }, DATA_SOURCE_CONFIG.fetchTimeoutMs);
       }
 
-      const response = await fetch(buildFetchUrl(remoteUrl), {
+      const response = await fetch(fetchUrl, {
         method: 'GET',
         cache: 'no-store',
         redirect: 'follow',
         signal: controller ? controller.signal : undefined,
       });
 
+      syncMeta.httpStatus = response.status;
+      syncMeta.contentType = response.headers ? response.headers.get('content-type') || '' : '';
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} al cargar la carta remota`);
       }
 
       const rawText = await response.text();
-      const contentType = response.headers ? response.headers.get('content-type') || '' : '';
-      const rows = parseRemotePayload(rawText, contentType);
-      const remoteCategories = buildCategoriesFromCsvRows(rows);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
 
-      if (remoteCategories.length === 0) {
-        throw new Error('La fuente remota no contiene productos disponibles válidos');
+      syncMeta.responseLength = rawText.length;
+
+      const rows = parseRemotePayload(rawText, syncMeta.contentType);
+      syncMeta.rawRowCount = rows.length;
+
+      if (rows.length === 0) {
+        const nonEmptyLineCount = rawText
+          .split(/\r?\n/)
+          .filter((line) => line.trim() !== '').length;
+        throw new Error(
+          nonEmptyLineCount === 1
+            ? 'La fuente remota devolvió solo la cabecera y 0 filas de datos'
+            : `La fuente remota no devolvió filas válidas (${nonEmptyLineCount} líneas recibidas)`
+        );
+      }
+
+      const { categories: builtCategories, skippedRows } = buildCategoriesWithDiagnostics(rows);
+      syncMeta.skippedRows = skippedRows;
+
+      const sanitizedRemote = sanitizeCategories(builtCategories);
+      if (sanitizedRemote.length === 0) {
+        throw new Error(
+          `La fuente remota devolvió ${rows.length} filas pero 0 productos disponibles válidos`
+        );
       }
 
       if (requestId !== activeLoadRequestId) return;
 
+      const indexStats = rebuildCatalogIndex(sanitizedRemote);
+      if (indexStats.usedFallback) {
+        throw new Error('No se pudo indexar el catálogo remoto; se mantiene el respaldo local');
+      }
+
+      syncMeta.categoryCount = indexStats.categoryCount;
+      syncMeta.itemCount = indexStats.itemCount;
+
       state.dataSource = isAppsScriptUrl(remoteUrl) ? 'google-apps-script' : 'google-sheets';
-      rebuildCatalogIndex(remoteCategories);
+      state.lastSyncError = null;
+      state.lastSyncAt = new Date().toISOString();
+      state.lastSyncMeta = syncMeta;
     } catch (error) {
       if (requestId !== activeLoadRequestId) return;
+      const errorMessage = didTimeout
+        ? `Timeout tras ${DATA_SOURCE_CONFIG.fetchTimeoutMs} ms al sincronizar la carta remota`
+        : error && typeof error.message === 'string' && error.message.trim()
+          ? error.message.trim()
+          : String(error);
+
+      state.lastSyncError = errorMessage;
+      state.lastSyncAt = new Date().toISOString();
+      state.lastSyncMeta = {
+        ...syncMeta,
+        errorName: error && error.name ? error.name : 'Error',
+        errorMessage,
+      };
+
       console.warn(
         '[La Despistá] Fallo al sincronizar la carta remota, usando carta local de respaldo:',
+        errorMessage,
         error
       );
       state.dataSource = 'local-fallback';
       rebuildCatalogIndex(FALLBACK_MENU_CATEGORIES);
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
+      if (activeAbortController === controller) {
+        activeAbortController = null;
+      }
       if (requestId !== activeLoadRequestId) return;
       setLoadingState(false);
       renderMenu();
@@ -1840,6 +1959,9 @@
   function formatItemPrice(item) {
     if (typeof item.priceText === 'string' && item.priceText.trim() !== '') {
       return item.priceText.trim();
+    }
+    if (typeof item.price !== 'number' || !Number.isFinite(item.price)) {
+      return 'Preguntar';
     }
     const prefix = item.pricePrefix || '';
     return `${prefix}${formatEuroNumber(item.price)}`;
@@ -2283,10 +2405,21 @@
     loadCatalogData();
   }
 
-  // Public helper API for reloading, inspecting sync source, or exporting template CSV
+  // Public helper API for reloading, inspecting sync diagnostics, or exporting template CSV
   window.LaDespistaCarta = {
     reload: loadCatalogData,
     getSource: () => state.dataSource,
+    getLastError: () => state.lastSyncError,
+    getSyncStatus: () => ({
+      source: state.dataSource,
+      isLoading: state.isLoading,
+      lastSyncAt: state.lastSyncAt,
+      lastSyncError: state.lastSyncError,
+      meta: state.lastSyncMeta,
+      categoryCount: state.categories.length,
+      itemCount: itemLookup.size,
+    }),
+    getCategories: () => state.categories,
     getRemoteUrl: resolveRemoteDataUrl,
     buildFetchUrl,
     parseCsv,
